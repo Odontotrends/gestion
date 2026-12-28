@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Odontotrends Gestión</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+body{margin:0;background:#eef5f6}
+a{color:#0f5c8c}a:hover{color:#0a3d5e}
+input,select,textarea,button{font:inherit;color:inherit;box-sizing:border-box}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #9fb6be;border-radius:8px;padding:9px 12px;background:#fff}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700;color:#3f5863}
+label>input,label>select,label>textarea{font-size:16px;font-weight:400;color:#17323f}
+:focus-visible{outline:3px solid #189d9e;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0!important}
+
+#aviso{margin:0;padding:8px 16px;background:#fff4d6;color:#4a3800;font:700 14px/1.4 Nunito,system-ui,sans-serif;text-align:center}</style></head><body>
+<p id="aviso">Bosquejo con datos de ejemplo. No ingreses datos reales de pacientes.</p>
+<div id="app"></div>
+<template id="t-agenda" data-t="Agenda">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1320px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" aria-current="page" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#historia" style="color: #fff; font-weight: 700; padding: 10px 0">Historia clínica</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Recepcionista de ejemplo</div>
+</header>
+<div style="background: #fff; padding: 22px 32px; border-bottom: 1px solid #cfdfe4; display: flex; flex-wrap: wrap; gap: 6px 32px; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Agenda</h1><p style="margin: 0; font-weight: 700">Datos de ejemplo</p></div>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center">
+<div role="group" aria-label="Vista" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ vistas }}" as="b" hint-placeholder-count="2"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div>
+<div role="group" aria-label="Sede" style="display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto"><sc-for list="{{ sedes }}" as="b" hint-placeholder-count="2"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div>
+</div>
+<sc-if value="{{ hoy }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Citas de hoy" style="flex: 999 1 720px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; margin-bottom: 18px"><span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; background: #ffffff; border: 2px solid #7f99a3"></span>Por confirmar</span><span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; background: #d9f0ef; border: 2px solid #189d9e"></span>Confirmada</span><span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; background: #0f5c8c; border: 2px solid #0f5c8c"></span>En sala</span><span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; background: #e3e9ec; border: 2px solid #e3e9ec"></span>Atendida</span><span style="display: flex; align-items: center; gap: 7px"><span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; background: #fbe3de; border: 2px solid #c62f1d"></span>No vino</span></div>
+<div style="overflow-x: auto"><div style="min-width: 660px; display: grid; grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 0 10px">
+<div></div><sc-for list="{{ cols }}" as="d" hint-placeholder-count="3"><div style="padding-bottom: 12px; line-height: 1.3"><strong style="font-size: 17px">{{ d.n }}</strong><br>{{ d.e }}</div></sc-for>
+<div aria-hidden="true"><sc-for list="{{ horas }}" as="h" hint-placeholder-count="10"><div style="height: 88px; font-size: 14px; color: #4c6572; line-height: 1; border-top: 1px solid #cfdfe4; padding-top: 6px; box-sizing: border-box">{{ h }}</div></sc-for></div>
+<sc-for list="{{ cols }}" as="d" hint-placeholder-count="3"><div style="position: relative; height: 880px">
+<sc-for list="{{ d.libres }}" as="l" hint-placeholder-count="12"><button type="button" aria-label="{{ l.nombre }}" onClick="{{ l.pick }}" style="position: absolute; left: 0; right: 0; top: {{ l.top }}; height: 44px; border: 0; border-top: 1px solid {{ l.linea }}; background: {{ l.fondo }}; cursor: pointer; padding: 0; font-weight: 700; color: #0f5c8c">{{ l.t }}</button></sc-for>
+<sc-for list="{{ d.citas }}" as="a" hint-placeholder-count="5"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="position: absolute; left: 0; right: 0; top: {{ a.top }}; height: {{ a.alto }}; box-sizing: border-box; text-align: left; padding: 0 10px; border-radius: 8px; border: 2px solid {{ a.borde }}; outline: {{ a.aro }}; outline-offset: 1px; background: {{ a.fondo }}; color: {{ a.texto }}; cursor: pointer; font-size: 14px; line-height: 1.25; overflow: hidden; display: block"><strong>{{ a.h }} {{ a.p }}</strong><br>{{ a.m }}</button></sc-for>
+</div></sc-for>
+</div></div>
+</section>
+<section style="flex: 1 1 320px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<sc-if value="{{ verCita }}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">{{ c.p }}</h2>
+<p style="margin: 0">{{ c.det }}<br>{{ c.doc }}<br>Teléfono de ejemplo: 999 999 999</p>
+<p style="margin: 18px 0 8px; font-weight: 700">Estado de la cita</p>
+<div role="group" aria-label="Estado de la cita" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ estados }}" as="b" hint-placeholder-count="5"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for><button type="button" onClick="{{ cancelar }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid #c62f1d; background: #ffffff; color: #8f2411">Canceló</button></div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px"><a href="#historia" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer; box-sizing: border-box; display: grid; place-items: center; text-decoration: none">Abrir historia</a><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Reprogramar</button></div>
+</sc-if>
+<sc-if value="{{ verNueva }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Nueva cita</h2>
+<p style="margin: 0 0 16px">{{ nv.det }}</p>
+<label>Paciente<input value="{{ nv.p }}" onChange="{{ setPac }}" placeholder="Nombre o DNI"></label>
+<p style="margin: 16px 0 8px; font-weight: 700">Motivo y duración</p>
+<div role="group" aria-label="Motivo" style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ motivos }}" as="b" hint-placeholder-count="4"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div>
+<p aria-live="polite" style="margin: 14px 0; font-weight: 700">{{ nv.aviso }}</p>
+<button type="button" onClick="{{ guardar }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer; width: 100%">Guardar cita</button>
+</sc-if>
+<sc-if value="{{ verLibre }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Se liberó un horario</h2>
+<p style="margin: 0 0 14px">{{ lib.det }}. Estos pacientes esperan un cupo y su cita entra en ese espacio:</p>
+<ul style="list-style: none; margin: 0; padding: 0"><sc-for list="{{ espera }}" as="w" hint-placeholder-count="2"><li style="padding: 14px 0; border-top: 1px solid #cfdfe4"><strong>{{ w.p }}</strong><br>{{ w.m }}<br><button type="button" onClick="{{ w.pick }}" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer; margin-top: 8px">Ofrecer por WhatsApp</button></li></sc-for></ul>
+</sc-if>
+<sc-if value="{{ verNada }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Agenda de hoy</h2><p style="margin: 0">Toca una cita para cambiar su estado, o un espacio libre para agendar.</p></sc-if>
+<p aria-live="polite" style="margin: 16px 0 0; font-weight: 700; color: #0a5455">{{ msg }}</p>
+</section>
+</sc-if>
+<sc-if value="{{ man }}" hint-placeholder-val="{{ false }}">
+<section style="flex: 999 1 620px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; align-items: baseline"><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Citas de mañana, martes 29</h2><strong aria-live="polite">{{ cuenta }}</strong></div>
+<ul style="list-style: none; margin: 10px 0 0; padding: 0"><sc-for list="{{ rec }}" as="q" hint-placeholder-count="5"><li style="padding: 13px 0; border-top: 1px solid #cfdfe4; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center"><strong style="min-width: 96px">{{ q.h }}</strong><span style="flex: 1 1 220px"><strong>{{ q.p }}</strong><br>{{ q.d }}</span><span>{{ q.e }}</span><button type="button" onClick="{{ q.pick }}" style="min-height: 44px; padding: 8px 20px; border-radius: 8px; border: 2px solid #0f5c8c; font-weight: 800; cursor: pointer; background: {{ q.fondo }}; color: {{ q.texto }}">{{ q.b }}</button></li></sc-for></ul>
+</section>
+<section style="flex: 1 1 360px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Mensaje de WhatsApp</h2>
+<p style="margin: 0 0 14px">Se abre ya escrito. Recepción solo toca enviar.</p>
+<p aria-live="polite" style="margin: 0; background: #e2f5e4; border-radius: 14px; padding: 16px 18px; font-size: 17px">{{ texto }}</p>
+<p style="margin: 14px 0 0">No menciona el tratamiento, por si otra persona ve el teléfono.</p>
+</section>
+</sc-if>
+</main>
+</div>
+</template>
+<template id="t-historia" data-t="Filiación y antecedentes">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1180px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Filiación y antecedentes</a>
+<a href="#odontograma" style="padding: 11px 0; color: #3f5863; text-decoration: none">Odontograma</a>
+<a href="#atencion" style="padding: 11px 0; color: #3f5863; text-decoration: none">Atención</a>
+<a href="#plan" style="padding: 11px 0; color: #3f5863; text-decoration: none">Plan y consentimiento</a>
+<a href="#presupuesto" style="padding: 11px 0; color: #3f5863; text-decoration: none">Presupuesto y pagos</a>
+<a href="#ortodoncia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 620px; min-width: 0; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box">
+<h2 style="margin: 0 0 18px; font-size: 22px; font-weight: 800; color: #0f5c8c">Datos de filiación</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 18px">
+<label>Tipo de documento<select><option>DNI</option><option>Carné de extranjería</option><option>Pasaporte</option></select></label>
+<label>Número de documento<input value="00000000" inputmode="numeric"></label>
+<label>Nombres y apellidos<input value="Paciente de ejemplo"></label>
+<label>Fecha de nacimiento<input value="15/03/1992"></label>
+<label>Lugar de nacimiento<input value="Lima"></label>
+<label>Sexo<select><option>Femenino</option><option>Masculino</option></select></label>
+<label>Grupo sanguíneo y factor<select><option>O positivo</option><option>No sabe</option></select></label>
+<label>Teléfono<input value="999 999 999"></label>
+<label>Domicilio actual<input value="Los Olivos, Lima"></label>
+<label>Domicilio de procedencia<input value="Los Olivos, Lima"></label>
+<label>Estado civil<select><option>Soltera</option><option>Casada</option></select></label>
+<label>Grado de instrucción<select><option>Superior</option><option>Secundaria</option></select></label>
+<label>Ocupación<input value="Contadora"></label>
+<label>Religión<input placeholder="Dato que prefiera indicar"></label>
+<label>Seguro<select><option>Particular</option><option>SIS</option><option>SOAT</option><option>Otro</option></select></label>
+</div>
+<h3 style="margin: 28px 0 14px; font-size: 18px; font-weight: 800; color: #0f5c8c">Acompañante o responsable</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 18px">
+<label>Nombre<input placeholder="Obligatorio en menores"></label>
+<label>DNI<input inputmode="numeric"></label>
+<label>Domicilio<input></label>
+</div>
+</section>
+<section style="flex: 1 1 360px; min-width: 0; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800; color: #0f5c8c">Antecedentes</h2>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-weight: 700; padding: 0 0 8px">Marca lo que corresponda</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{ it.on }}" onClick="{{ it.pick }}" style="min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 8px; border: 2px solid {{ it.borde }}; background: {{ it.fondo }}; color: {{ it.texto }}; font-weight: 700; cursor: pointer">{{ it.t }}</button>
+</sc-for>
+</div>
+</fieldset>
+<label>Alergias<input value="Penicilina"></label>
+<label>Medicinas que toma<textarea rows="2" placeholder="Nombre, dosis y desde cuándo"></textarea></label>
+<label>Cirugías y hospitalizaciones<textarea rows="2"></textarea></label>
+<label>Antecedentes familiares<textarea rows="2"></textarea></label>
+<button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; cursor: pointer">Guardar cambios</button>
+</section>
+</main>
+</div>
+</template>
+<template id="t-odontograma" data-t="Odontograma">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1090px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Filiación y antecedentes</a>
+<a href="#odontograma" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Odontograma</a>
+<a href="#atencion" style="padding: 11px 0; color: #3f5863; text-decoration: none">Atención</a>
+<a href="#plan" style="padding: 11px 0; color: #3f5863; text-decoration: none">Plan y consentimiento</a>
+<a href="#presupuesto" style="padding: 11px 0; color: #3f5863; text-decoration: none">Presupuesto y pagos</a>
+<a href="#ortodoncia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 780px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Odontograma</h2>
+<div role="group" aria-label="Versión" style="display: flex; gap: 8px"><sc-for list="{{ vers }}" as="v" hint-placeholder-count="2"><button type="button" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}" style="min-height: 44px; padding: 8px 18px; border-radius: 8px; border: 2px solid #0f5c8c; background: {{ v.fondo }}; color: {{ v.texto }}; font-weight: 700; cursor: pointer">{{ v.t }}</button></sc-for></div>
+</div>
+<p style="margin: 4px 0 18px">{{ aviso }}</p>
+<div style="overflow-x: auto"><div style="min-width: 770px; display: flex; flex-direction: column; gap: 16px; padding: 4px">
+<sc-for list="{{ filas }}" as="fila" hint-placeholder-count="4">
+<div style="display: flex; justify-content: center; gap: 2px">
+<sc-for list="{{ fila.dientes }}" as="d" hint-placeholder-count="16">
+<button type="button" aria-label="{{ d.nombre }}" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="width: 46px; padding: 3px 0 4px; margin-right: {{ d.corte }}; border: 2px solid {{ d.borde }}; border-radius: 8px; background: {{ d.fondo }}; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: #17323f">
+<span>{{ d.n }}</span>
+<svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><polygon points="6,6 38,6 29,15 15,15" fill="{{ d.fv }}" stroke="#3f5863" stroke-width="1.2"></polygon><polygon points="6,6 15,15 15,29 6,38" fill="{{ d.fm }}" stroke="#3f5863" stroke-width="1.2"></polygon><polygon points="6,38 15,29 29,29 38,38" fill="{{ d.fl }}" stroke="#3f5863" stroke-width="1.2"></polygon><polygon points="38,6 38,38 29,29 29,15" fill="{{ d.fd }}" stroke="#3f5863" stroke-width="1.2"></polygon><polygon points="15,15 29,15 29,29 15,29" fill="{{ d.fo }}" stroke="#3f5863" stroke-width="1.2"></polygon><rect x="2" y="2" width="40" height="40" fill="none" stroke="{{ d.corona }}" stroke-width="3"></rect><path d="M4 4 40 40M40 4 4 40" stroke="{{ d.aspa }}" stroke-width="3.4"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; font-size: 15px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 4px; background: #c62f1d"></span>Rojo: lesión o tratamiento en mal estado</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 4px; background: #1b57c4"></span>Azul: tratamiento en buen estado</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 18px; margin-top: 22px">
+<label>Especificaciones<textarea rows="3" placeholder="Material, color del metal u otro detalle del hallazgo"></textarea></label>
+<label>Observaciones<textarea rows="3" placeholder="Hallazgos que la nomenclatura no contempla"></textarea></label>
+</div>
+</section>
+<section style="flex: 1 1 300px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Pieza {{ pieza }}</h2>
+<p style="margin: 0 0 14px">Elige el hallazgo y luego las caras.</p>
+<div role="group" aria-label="Hallazgo" style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ hall }}" as="h" hint-placeholder-count="6"><button type="button" aria-pressed="{{ h.on }}" onClick="{{ h.pick }}" style="min-height: 44px; text-align: left; padding: 8px 14px; border-radius: 8px; border: 2px solid {{ h.borde }}; background: {{ h.fondo }}; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px"><span style="width: 16px; height: 16px; border-radius: 4px; flex: none; background: {{ h.color }}"></span>{{ h.t }}</button></sc-for></div>
+<sc-if value="{{ conCaras }}" hint-placeholder-val="{{ true }}">
+<h3 style="margin: 20px 0 10px; font-size: 17px; font-weight: 800; color: #0f5c8c">Caras afectadas</h3>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ caras }}" as="c" hint-placeholder-count="5"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 2px solid {{ c.borde }}; background: {{ c.fondo }}; color: {{ c.texto }}; font-weight: 700; cursor: pointer">{{ c.t }}</button></sc-for></div>
+</sc-if>
+<button type="button" onClick="{{ limpiar }}" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer; width: 100%; margin-top: 18px">Limpiar pieza</button>
+</section>
+</main>
+</div>
+</template>
+<template id="t-atencion" data-t="Atención">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1330px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Filiación y antecedentes</a>
+<a href="#odontograma" style="padding: 11px 0; color: #3f5863; text-decoration: none">Odontograma</a>
+<a href="#atencion" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Atención</a>
+<a href="#plan" style="padding: 11px 0; color: #3f5863; text-decoration: none">Plan y consentimiento</a>
+<a href="#presupuesto" style="padding: 11px 0; color: #3f5863; text-decoration: none">Presupuesto y pagos</a>
+<a href="#ortodoncia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 680px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Nueva atención</h2><p style="margin: 0">28/12/2026, 10:30 a. m. La fecha y la hora las pone el sistema.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 18px">
+<label>Motivo de consulta<input value="Dolor al masticar"></label>
+<label>Tiempo de enfermedad<input value="5 días"></label>
+</div>
+<label>Relato y evolución<textarea rows="3">Dolor en el lado derecho al comer algo duro o frío.</textarea></label>
+<div><h3 style="margin: 0 0 12px; font-size: 18px; font-weight: 800; color: #0f5c8c">Funciones vitales</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 18px">
+<label>Presión arterial<input placeholder="mmHg"></label>
+<label>Pulso<input placeholder="Por minuto"></label>
+<label>Temperatura<input placeholder="°C"></label>
+<label>Peso<input placeholder="kg"></label>
+</div></div>
+<label>Examen clínico<textarea rows="3" placeholder="Extraoral, intraoral, encías y oclusión"></textarea></label>
+<div><h3 style="margin: 0 0 12px; font-size: 18px; font-weight: 800; color: #0f5c8c">Diagnóstico</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px 18px">
+<label>Diagnóstico CIE-10<input value="K02.1 Caries de la dentina"></label>
+<div role="group" aria-label="Tipo de diagnóstico" style="display: flex; gap: 8px; align-items: flex-end"><sc-for list="{{ tipos }}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="flex: 1; min-height: 44px; padding: 8px; border-radius: 8px; border: 2px solid {{ t.borde }}; background: {{ t.fondo }}; color: {{ t.texto }}; font-weight: 700; cursor: pointer">{{ t.t }}</button></sc-for></div>
+</div></div>
+<label>Tratamiento e indicaciones<textarea rows="3" placeholder="Lo realizado hoy, receta y cuidados"></textarea></label>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 18px">
+<label>Exámenes solicitados<input placeholder="Radiografía periapical, otros"></label>
+<label>Referencia<input placeholder="Si corresponde"></label>
+<label>Próxima cita<input placeholder="dd/mm/aaaa"></label>
+</div>
+<div style="border-top: 1px solid #cfdfe4; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: space-between; align-items: center">
+<p style="margin: 0; flex: 1 1 300px">Dra. de ejemplo, COP [N.º], RNE [N.º]. Después de firmar no se borra ni se edita: lo que haya que corregir se agrega como nota nueva.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Guardar borrador</button><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer">Firmar atención</button></div>
+</div>
+</section>
+<section style="flex: 1 1 320px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Atenciones anteriores</h2>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<li style="padding: 14px 0; border-top: 1px solid #cfdfe4"><strong>12/11/2026, 4:10 p. m.</strong><br>Profilaxis y control. Firmada por Dra. de ejemplo.</li>
+<li style="padding: 14px 0; border-top: 1px solid #cfdfe4"><strong>03/06/2026, 9:20 a. m.</strong><br>Restauración de la pieza 11. Firmada por Dr. de ejemplo.<br><span style="color: #0d6263; font-weight: 700">Nota agregada el 04/06/2026</span></li>
+<li style="padding: 14px 0; border-top: 1px solid #cfdfe4; border-bottom: 1px solid #cfdfe4"><strong>20/05/2026, 11:00 a. m.</strong><br>Primera atención y odontograma inicial.</li>
+</ol>
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c; margin-top: 28px">Imágenes</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #d9e7eb; border-radius: 8px; display: grid; place-items: center; font-size: 14px">Radiografía</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #d9e7eb; border-radius: 8px; display: grid; place-items: center; font-size: 14px">Foto intraoral</div>
+</div>
+<button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer; width: 100%; margin-top: 14px">Subir imagen</button>
+</section>
+</main>
+</div>
+</template>
+<template id="t-plan" data-t="Plan y consentimiento">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1160px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Filiación y antecedentes</a>
+<a href="#odontograma" style="padding: 11px 0; color: #3f5863; text-decoration: none">Odontograma</a>
+<a href="#atencion" style="padding: 11px 0; color: #3f5863; text-decoration: none">Atención</a>
+<a href="#plan" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Plan y consentimiento</a>
+<a href="#presupuesto" style="padding: 11px 0; color: #3f5863; text-decoration: none">Presupuesto y pagos</a>
+<a href="#ortodoncia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 600px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Plan de tratamiento</h2>
+<p style="margin: 0 0 12px">Sale de lo marcado en el odontograma. Cada cambio de estado queda con fecha y responsable.</p>
+<div style="overflow-x: auto"><x-table class="t" style="width: 100%; min-width: 560px"><x-thead><x-tr><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 14%; color: #3f5863; font-size: 15px">Pieza</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 38%; color: #3f5863; font-size: 15px">Tratamiento</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 28%; color: #3f5863; font-size: 15px">Especialista</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 20%; color: #3f5863; font-size: 15px">Estado</x-th></x-tr></x-thead><x-tbody>
+<x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">16</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Restauración con resina</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Dra. de ejemplo</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Pendiente</x-td></x-tr>
+<x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">46</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Cambio de restauración</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Dra. de ejemplo</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Pendiente</x-td></x-tr>
+<x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">38</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Extracción</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Dr. de ejemplo</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Pendiente</x-td></x-tr>
+<x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">11</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Restauración con resina</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Dr. de ejemplo</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Terminado</x-td></x-tr>
+<x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">Todas</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Profilaxis</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Dr. de ejemplo</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">Terminado</x-td></x-tr>
+</x-tbody></x-table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px"><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer">Agregar tratamiento</button><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Registrar alta básica odontológica</button></div>
+</section>
+<section style="flex: 1 1 400px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Consentimiento informado</h2>
+<label style="margin-top: 14px">Procedimiento<input value="Extracción de la pieza 38"></label>
+<p style="margin: 16px 0 10px; font-weight: 700">Se explicó al paciente</p>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ pts }}" as="p" hint-placeholder-count="4"><button type="button" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="min-height: 44px; text-align: left; padding: 9px 14px; border-radius: 8px; border: 2px solid {{ p.borde }}; background: {{ p.fondo }}; font-weight: 700; cursor: pointer; display: flex; gap: 12px; align-items: center"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0f5c8c" stroke-width="2.4" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" rx="4"></rect><path d="M5.5 10.5 9 14l6-7.5" opacity="{{ p.marca }}"></path></svg>{{ p.t }}</button></sc-for></div>
+<p style="margin: 18px 0 14px; font-weight: 700" aria-live="polite">{{ estado }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer">Imprimir para firma</button><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Subir firmado</button><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Paciente no acepta</button></div>
+</section>
+<section style="flex: 1 1 100%; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Quién vio esta historia</h2>
+<ul style="list-style: none; margin: 10px 0 0; padding: 0">
+<li style="padding: 11px 0; border-top: 1px solid #cfdfe4">28/12/2026, 10:28 a. m. Dra. de ejemplo abrió la historia en Los Olivos</li>
+<li style="padding: 11px 0; border-top: 1px solid #cfdfe4">28/12/2026, 10:05 a. m. Asistente de ejemplo actualizó el teléfono</li>
+</ul>
+</section>
+</main>
+</div>
+</template>
+<template id="t-presupuesto" data-t="Presupuesto y pagos">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1080px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Filiación y antecedentes</a>
+<a href="#odontograma" style="padding: 11px 0; color: #3f5863; text-decoration: none">Odontograma</a>
+<a href="#atencion" style="padding: 11px 0; color: #3f5863; text-decoration: none">Atención</a>
+<a href="#plan" style="padding: 11px 0; color: #3f5863; text-decoration: none">Plan y consentimiento</a>
+<a href="#presupuesto" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Presupuesto y pagos</a>
+<a href="#ortodoncia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 640px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; align-items: baseline"><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Presupuesto</h2><p style="margin: 0">Del 28/12/2026, válido hasta el 27/01/2027</p></div>
+<p style="margin: 0 0 12px">Los tratamientos vienen del odontograma y los precios, de la lista de la clínica.</p>
+<div style="overflow-x: auto"><x-table class="t" style="width: 100%; min-width: 620px"><x-thead><x-tr><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 8%; color: #3f5863; font-size: 15px; text-align: left">Pieza</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 34%; color: #3f5863; font-size: 15px; text-align: left">Tratamiento</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 22%; color: #3f5863; font-size: 15px; text-align: left">¿Lo acepta?</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 16%; color: #3f5863; font-size: 15px; text-align: right">Precio</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 20%; color: #3f5863; font-size: 15px; text-align: left">Estado</x-th></x-tr></x-thead><x-tbody>
+<sc-for list="{{ filas }}" as="f" hint-placeholder-count="5"><x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 800">{{ f.p }}</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.t }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top"><sc-if value="{{ f.fijo }}" hint-placeholder-val="{{ false }}">Aceptado</sc-if><sc-if value="{{ f.libre }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ f.borde }}; background: {{ f.fondo }}; color: {{ f.texto }}">{{ f.et }}</button></sc-if></x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums">{{ f.precio }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.e }}</x-td></x-tr></sc-for>
+</x-tbody></x-table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; align-items: flex-end; margin-top: 20px">
+<label style="flex: 0 1 170px">Descuento (%)<input inputmode="numeric" value="{{ desc }}" onChange="{{ setDesc }}"></label>
+<div style="text-align: right"><div style="font-size: 15px">Total aceptado</div><div style="font-size: 32px; line-height: 1.2; font-weight: 800; color: #0f5c8c; font-variant-numeric: tabular-nums">{{ total }}</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px"><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer">Enviar por WhatsApp</button><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Imprimir para firma</button><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">Actualizar precios</button></div>
+</section>
+<section style="flex: 1 1 380px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Pagos</h2>
+<dl style="margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-variant-numeric: tabular-nums">
+<dt>Pagado</dt><dd style="margin: 0; text-align: right; font-weight: 700">{{ pagado }}</dd>
+<dt>Ya realizado</dt><dd style="margin: 0; text-align: right; font-weight: 700">{{ hecho }}</dd>
+<dt>Falta para completar el plan</dt><dd style="margin: 0; text-align: right; font-weight: 700">{{ falta }}</dd>
+</dl>
+<p aria-live="polite" style="margin: 14px 0 20px; padding: 11px 14px; border-radius: 8px; font-weight: 700; background: {{ avisoFondo }}; color: {{ avisoTexto }}">{{ aviso }}</p>
+<label>Monto que paga hoy<input inputmode="numeric" value="{{ monto }}" onChange="{{ setMonto }}"></label>
+<div role="group" aria-label="Medio de pago" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0"><sc-for list="{{ medios }}" as="m" hint-placeholder-count="4"><button type="button" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ m.borde }}; background: {{ m.fondo }}; color: {{ m.texto }}">{{ m.t }}</button></sc-for></div>
+<button type="button" onClick="{{ pagar }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer; width: 100%">Registrar pago</button>
+<h3 style="margin: 26px 0 4px; font-size: 18px; font-weight: 800; color: #0f5c8c">Historial</h3>
+<ul style="list-style: none; margin: 0; padding: 0"><sc-for list="{{ hist }}" as="h" hint-placeholder-count="2"><li style="padding: 11px 0; border-top: 1px solid #cfdfe4; display: flex; justify-content: space-between; gap: 12px"><span>{{ h.f }}, {{ h.m }}</span><strong style="font-variant-numeric: tabular-nums">{{ h.s }}</strong></li></sc-for></ul>
+<p style="margin: 14px 0 0; font-size: 15px">Un pago no se borra. Si hubo un error, caja registra la anulación con su motivo.</p>
+</section>
+</main>
+</div>
+</template>
+<template id="t-ortodoncia" data-t="Ortodoncia">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1330px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#reportes" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Sede Los Olivos. Dra. de ejemplo, odontóloga</div>
+</header>
+<section style="background: #fff; padding: 22px 32px 0; border-bottom: 1px solid #cfdfe4">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Paciente de ejemplo</h1>
+<p style="margin: 4px 0 0">Historia clínica 00000000 (DNI), 34 años</p>
+</div>
+<p style="margin: 0; background: #b3341b; color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px">Alergia: penicilina</p>
+</div>
+<nav aria-label="Secciones de la historia" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-weight: 700">
+<a href="#historia" style="padding: 11px 0; color: #3f5863; text-decoration: none">Filiación y antecedentes</a>
+<a href="#odontograma" style="padding: 11px 0; color: #3f5863; text-decoration: none">Odontograma</a>
+<a href="#atencion" style="padding: 11px 0; color: #3f5863; text-decoration: none">Atención</a>
+<a href="#plan" style="padding: 11px 0; color: #3f5863; text-decoration: none">Plan y consentimiento</a>
+<a href="#presupuesto" style="padding: 11px 0; color: #3f5863; text-decoration: none">Presupuesto y pagos</a>
+<a href="#ortodoncia" aria-current="page" style="padding: 11px 0; color: #0f5c8c; text-decoration: none; box-shadow: inset 0 -4px #189d9e">Ortodoncia</a>
+</nav>
+</section>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 1 1 100%; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 48px">
+<div><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Brackets metálicos</h2><p style="margin: 0">Inicio: 10/06/2026. Duración estimada: 18 meses.<br>Ortodoncista: Dra. de ejemplo</p><p style="margin: 14px 0 0"><strong>En boca ahora:</strong> {{ boca }}</p></div>
+<div style="display: flex; flex-direction: column; gap: 14px"><div><div style="display: flex; justify-content: space-between; gap: 12px"><span>Tiempo transcurrido</span><strong>Mes 7 de 18</strong></div><div style="height: 12px; border-radius: 6px; background: #dfeaee; margin-top: 6px"><div style="height: 12px; border-radius: 6px; width: 39%; background: #0f5c8c"></div></div></div><div><div style="display: flex; justify-content: space-between; gap: 12px"><span>Controles realizados</span><strong>{{ nctl }} de 18</strong></div><div style="height: 12px; border-radius: 6px; background: #dfeaee; margin-top: 6px"><div style="height: 12px; border-radius: 6px; width: {{ avance }}; background: #189d9e"></div></div></div><p style="margin: 0">{{ ritmo }}</p></div>
+<div><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Cuotas</h2><p style="margin: 0">S/ 180 por control</p><p aria-live="polite" style="margin: 14px 0 0; padding: 11px 14px; border-radius: 8px; font-weight: 700; background: {{ cFondo }}; color: {{ cTexto }}">{{ cuota }}</p></div>
+</section>
+<section style="flex: 1 1 430px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div><h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Control de hoy</h2><p style="margin: 0">28/12/2026. Viene con lo del control anterior; cambia solo lo necesario.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px"><label>Arco superior<select value="{{ sup }}" onChange="{{ set_sup }}"><option>NiTi 0.014</option><option>NiTi 0.016</option><option>NiTi 0.016 x 0.022</option><option>Acero 0.016 x 0.022</option><option>Acero 0.019 x 0.025</option></select></label><label>Arco inferior<select value="{{ inf }}" onChange="{{ set_inf }}"><option>NiTi 0.014</option><option>NiTi 0.016</option><option>NiTi 0.016 x 0.022</option><option>Acero 0.016 x 0.022</option><option>Acero 0.019 x 0.025</option></select></label></div>
+<div><p id="hg" style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #3f5863">Higiene</p><div role="group" aria-labelledby="hg" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ hig }}" as="b" hint-placeholder-count="3"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div></div>
+<div><p id="nv" style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #3f5863">Novedades</p><div role="group" aria-labelledby="nv" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ nov }}" as="b" hint-placeholder-count="4"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div></div>
+<label>Nota<textarea rows="2" placeholder="Fuerzas, elásticos o indicaciones"></textarea></label>
+<div><p id="px" style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #3f5863">Próximo control en</p><div role="group" aria-labelledby="px" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ prox }}" as="b" hint-placeholder-count="3"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div></div>
+<button type="button" onClick="{{ registrar }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #0f5c8c; color: #fff; font-weight: 800; padding: 10px 22px; cursor: pointer">{{ btn }}</button>
+<p aria-live="polite" style="margin: 0; min-height: 48px">{{ msg }}</p>
+</section>
+<section style="flex: 999 1 600px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Controles anteriores</h2>
+<div style="overflow-x: auto"><x-table class="t" style="width: 100%; min-width: 560px; margin-top: 8px"><x-thead><x-tr><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 16%; color: #3f5863; font-size: 15px">Fecha</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 26%; color: #3f5863; font-size: 15px">Arcos (sup. / inf.)</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 15%; color: #3f5863; font-size: 15px">Higiene</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 27%; color: #3f5863; font-size: 15px">Novedades</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 16%; color: #3f5863; font-size: 15px">Cuota</x-th></x-tr></x-thead><x-tbody>
+<sc-for list="{{ filas }}" as="f" hint-placeholder-count="6"><x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; font-weight: 700">{{ f.f }}</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.a }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.h }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.n }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top">{{ f.c }}</x-td></x-tr></sc-for>
+</x-tbody></x-table></div>
+<h3 style="margin: 24px 0 10px; font-size: 18px; font-weight: 800; color: #0f5c8c">Fotos de avance</h3>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #d9e7eb; border-radius: 8px; display: grid; place-items: center; font-size: 14px">Junio</div><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #d9e7eb; border-radius: 8px; display: grid; place-items: center; font-size: 14px">Setiembre</div><div data-picture-slot style="width: 100%; aspect-ratio: 4 / 3; background: #d9e7eb; border-radius: 8px; display: grid; place-items: center; font-size: 14px">Diciembre</div></div>
+</section>
+</main>
+</div>
+</template>
+<template id="t-reportes" data-t="Reportes">
+
+<div style="font-family: Nunito, system-ui, sans-serif; color: #17323f; font-size: 16px; line-height: 1.5; background: #eef5f6; min-height: 1290px">
+<header style="background: #0a3d5e; color: #fff; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<div style="font-size: 19px"><strong>ODONTO</strong>TRENDS <span style="color: #a9d9d8">Gestión</span></div>
+<a href="#agenda" style="color: #fff; font-weight: 700; padding: 10px 0">Agenda</a>
+<a href="#historia" style="color: #fff; font-weight: 700; padding: 10px 0">Historia clínica</a>
+<a href="#reportes" aria-current="page" style="color: #fff; font-weight: 700; padding: 10px 0; margin-right: auto">Reportes</a>
+<div style="font-size: 15px">Ambas sedes. Administradora de ejemplo</div>
+</header>
+<div style="background: #fff; padding: 22px 32px; border-bottom: 1px solid #cfdfe4; display: flex; flex-wrap: wrap; gap: 6px 32px; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 800; color: #0f5c8c">Reportes, diciembre de 2026</h1><p style="margin: 0; font-weight: 700">Datos de ejemplo</p></div>
+<main style="padding: 28px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center">
+<div role="group" aria-label="Sede" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ sedes }}" as="b" hint-placeholder-count="3"><button type="button" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="min-height: 44px; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; border: 2px solid {{ b.borde }}; background: {{ b.fondo }}; color: {{ b.texto }}">{{ b.t }}</button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 4px; background: #0f5c8c"></span>Los Olivos</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 4px; background: #189d9e"></span>Lince</span></div>
+<button type="button" onClick="{{ cambiar }}" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer; margin-left: auto">{{ verTxt }}</button>
+</div>
+<section aria-label="Resumen de diciembre" style="flex: 1 1 100%; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 32px"><sc-for list="{{ kpi }}" as="k" hint-placeholder-count="4"><div><div style="font-weight: 700; color: #3f5863">{{ k.t }}</div><div style="font-size: 34px; line-height: 1.25; font-weight: 800; color: #0f5c8c">{{ k.v }}</div><div style="font-size: 15px">{{ k.d }}</div></div></sc-for></section>
+<section style="flex: 1 1 520px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Ingresos cobrados por mes</h2>
+<p aria-live="polite" style="margin: 0 0 14px">{{ ing.lectura }}</p>
+<sc-if value="{{ grafico }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px">
+<div aria-hidden="true" style="height: 220px; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; color: #4c6572; text-align: right; margin: -10px 0; flex: none; padding-bottom: 0"><sc-for list="{{ ing.ejes }}" as="e" hint-placeholder-count="5"><span style="line-height: 20px">{{ e }}</span></sc-for></div>
+<div style="flex: 1; min-width: 0">
+<div style="position: relative; height: 200px; display: flex"><div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between"><sc-for list="{{ ing.ejes }}" as="e" hint-placeholder-count="5"><span style="height: 1px; background: #dbe6ea"></span></sc-for></div>
+<sc-for list="{{ ing.meses }}" as="m" hint-placeholder-count="6"><button type="button" aria-label="{{ m.nombre }}" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" onMouseEnter="{{ m.pick }}" onFocus="{{ m.pick }}" style="position: relative; flex: 1; min-width: 0; height: 200px; padding: 0; border: 0; background: {{ m.fondo }}; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; gap: 2px"><sc-for list="{{ m.barras }}" as="b" hint-placeholder-count="2"><span style="width: 22px; height: {{ b.alto }}; background: {{ b.color }}; border-radius: 4px 4px 0 0"></span></sc-for></button></sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; margin-top: 8px"><sc-for list="{{ ing.meses }}" as="m" hint-placeholder-count="6"><span style="flex: 1; text-align: center; font-size: 15px; font-weight: {{ m.peso }}">{{ m.t }}</span></sc-for></div>
+</div></div></sc-if>
+<sc-if value="{{ tabla }}" hint-placeholder-val="{{ false }}"><x-table class="t" style="width: 100%"><x-thead><x-tr><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 34%">Mes</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 33%; text-align: right">Los Olivos</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 33%; text-align: right">Lince</x-th></x-tr></x-thead><x-tbody><sc-for list="{{ ing.meses }}" as="m" hint-placeholder-count="6"><x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px">{{ m.t }}</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px; text-align: right">{{ m.a }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px; text-align: right">{{ m.b }}</x-td></x-tr></sc-for></x-tbody></x-table></sc-if>
+</section>
+<section style="flex: 1 1 520px; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Citas atendidas por mes</h2>
+<p aria-live="polite" style="margin: 0 0 14px">{{ cit.lectura }}</p>
+<sc-if value="{{ grafico }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px">
+<div aria-hidden="true" style="height: 220px; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; color: #4c6572; text-align: right; margin: -10px 0; flex: none; padding-bottom: 0"><sc-for list="{{ cit.ejes }}" as="e" hint-placeholder-count="5"><span style="line-height: 20px">{{ e }}</span></sc-for></div>
+<div style="flex: 1; min-width: 0">
+<div style="position: relative; height: 200px; display: flex"><div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between"><sc-for list="{{ cit.ejes }}" as="e" hint-placeholder-count="5"><span style="height: 1px; background: #dbe6ea"></span></sc-for></div>
+<sc-for list="{{ cit.meses }}" as="m" hint-placeholder-count="6"><button type="button" aria-label="{{ m.nombre }}" aria-pressed="{{ m.on }}" onClick="{{ m.pick }}" onMouseEnter="{{ m.pick }}" onFocus="{{ m.pick }}" style="position: relative; flex: 1; min-width: 0; height: 200px; padding: 0; border: 0; background: {{ m.fondo }}; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; gap: 2px"><sc-for list="{{ m.barras }}" as="b" hint-placeholder-count="2"><span style="width: 22px; height: {{ b.alto }}; background: {{ b.color }}; border-radius: 4px 4px 0 0"></span></sc-for></button></sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; margin-top: 8px"><sc-for list="{{ cit.meses }}" as="m" hint-placeholder-count="6"><span style="flex: 1; text-align: center; font-size: 15px; font-weight: {{ m.peso }}">{{ m.t }}</span></sc-for></div>
+</div></div></sc-if>
+<sc-if value="{{ tabla }}" hint-placeholder-val="{{ false }}"><x-table class="t" style="width: 100%"><x-thead><x-tr><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 34%">Mes</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 33%; text-align: right">Los Olivos</x-th><x-th scope="col" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; width: 33%; text-align: right">Lince</x-th></x-tr></x-thead><x-tbody><sc-for list="{{ cit.meses }}" as="m" hint-placeholder-count="6"><x-tr><x-th scope="row" style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px">{{ m.t }}</x-th><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px; text-align: right">{{ m.a }}</x-td><x-td style="padding: 14px 10px; border-bottom: 1px solid #cfdfe4; text-align: left; vertical-align: top; padding-top: 8px; padding-bottom: 8px; text-align: right">{{ m.b }}</x-td></x-tr></sc-for></x-tbody></x-table></sc-if>
+</section>
+<section style="flex: 1 1 100%; background: #fff; border-radius: 14px; padding: 26px 28px 30px; box-sizing: border-box; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #0f5c8c">Pendientes que conviene atender</h2>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0"><sc-for list="{{ pend }}" as="p" hint-placeholder-count="4"><li style="padding: 13px 0; border-top: 1px solid #cfdfe4; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center"><strong style="font-size: 24px; color: #0f5c8c; min-width: 44px">{{ p.n }}</strong><span style="flex: 1 1 320px">{{ p.t }}</span><button type="button" style="min-height: 48px; border: 2px solid #0f5c8c; border-radius: 8px; background: #fff; color: #0f5c8c; font-weight: 800; padding: 10px 22px; cursor: pointer">{{ p.b }}</button></li></sc-for></ul>
+</section>
+</main>
+</div>
+</template>
+<script>!function(){var n,t,e,r,i,o,f,u,c,a,s,h,l,p,y,v,d,_="http://www.w3.org/2000/svg",w="http://www.w3.org/1999/xhtml",m=null,g=void 0,b={},k=[],x=/acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i,C=Array.isArray;function M(n,t){for(var e in t)n[e]=t[e];return n}function S(n){n&&n.parentNode&&n.parentNode.removeChild(n)}function $(t,e,r){var i,o,f,u={};for(f in e)"key"==f?i=e[f]:"ref"==f?o=e[f]:u[f]=e[f];if(arguments.length>2&&(u.children=arguments.length>3?n.call(arguments,2):r),"function"==typeof t&&t.defaultProps!=m)for(f in t.defaultProps)u[f]===g&&(u[f]=t.defaultProps[f]);return A(t,u,i,o,m)}function A(n,r,i,o,f){var u={type:n,props:r,key:i,ref:o,__k:m,__:m,__b:0,__e:m,__c:m,constructor:g,__v:f==m?++e:f,__i:-1,__u:0};return f==m&&t.vnode!=m&&t.vnode(u),u}function I(n){return n.children}function P(n,t){this.props=n,this.context=t}function E(n,t){if(t==m)return n.__?E(n.__,n.__i+1):m;for(var e;t<n.__k.length;t++)if((e=n.__k[t])!=m&&e.__e!=m)return e.__e;return"function"==typeof n.type?E(n):m}function F(n){if(n.__P&&n.__d){var e=n.__v,r=e.__e,i=[],o=[],f=M({},e);f.__v=e.__v+1,t.vnode&&t.vnode(f),B(n.__P,f,e,n.__n,n.__P.namespaceURI,32&e.__u?[r]:m,i,r==m?E(e):r,!!(32&e.__u),o),f.__v=e.__v,f.__.__k[f.__i]=f,G(i,f,o),e.__e=e.__=null,f.__e!=r&&H(f)}}function H(n){if((n=n.__)!=m&&n.__c!=m)return n.__e=n.__c.base=m,n.__k.some(function(t){if(t!=m&&t.__e!=m)return n.__e=n.__c.base=t.__e}),H(n)}function L(n){(!n.__d&&(n.__d=!0)&&i.push(n)&&!T.__r++||o!=t.debounceRendering)&&((o=t.debounceRendering)||f)(T)}function T(){try{for(var n,t=1;i.length;)i.length>t&&i.sort(u),n=i.shift(),t=i.length,F(n)}finally{i.length=T.__r=0}}function j(n,t,e,r,i,o,f,u,c,a,s){var h,l,p,y,v,d,_=r&&r.__k||k,w=t.length;for(c=O(e,t,_,c,w),h=0;h<w;h++)(p=e.__k[h])!=m&&(l=-1!=p.__i&&_[p.__i]||b,p.__i=h,d=B(n,p,l,i,o,f,u,c,a,s),y=p.__e,p.ref&&l.ref!=p.ref&&(l.ref&&Q(l.ref,m,p),s.push(p.ref,p.__c||y,p)),v==m&&y!=m&&(v=y),4&p.__u?(c=V(p,c,n),l.__e&&(l.__e=m)):"function"==typeof p.type&&d!==g?c=d:y&&(c=y.nextSibling),p.__u&=-7);return e.__e=v,c}function O(n,t,e,r,i){var o,f,u,c,a,s=e.length,h=s,l=0;for(n.__k=new Array(i),o=0;o<i;o++)(f=t[o])!=m&&"boolean"!=typeof f&&"function"!=typeof f?("string"==typeof f||"number"==typeof f||"bigint"==typeof f||f.constructor==String?f=n.__k[o]=A(m,f,m,m,m):C(f)?f=n.__k[o]=A(I,{children:f},m,m,m):f.constructor===g&&f.__b>0?f=n.__k[o]=A(f.type,f.props,f.key,f.ref?f.ref:m,f.__v):n.__k[o]=f,c=o+l,f.__=n,f.__b=n.__b+1,a=f.__i=z(f,e,c,h),u=m,-1!=a&&(h--,(u=e[a])&&(u.__u|=2)),u==m||u.__v==m?(-1==a&&(i>s?l--:i<s&&l++),"function"!=typeof f.type&&(f.__u|=4)):a!=c&&(a==c-1?l--:a==c+1?l++:(a>c?l--:l++,f.__u|=4))):n.__k[o]=m;if(h)for(o=0;o<s;o++)(u=e[o])!=m&&0==(2&u.__u)&&(u.__e==r&&(r=E(u)),U(u,u));return r}function V(n,t,e){var r,i;if("function"==typeof n.type){for(r=n.__k,i=0;r&&i<r.length;i++)r[i]&&(r[i].__=n,t=V(r[i],t,e));return t}n.__e!=t&&(t&&n.type&&!t.parentNode&&(t=E(n)),t=e.insertBefore(n.__e,t||m));do{t=t&&t.nextSibling}while(t!=m&&8==t.nodeType);return t}function z(n,t,e,r){var i,o,f,u=n.key,c=n.type,a=t[e],s=a!=m&&0==(2&a.__u);if(a===m&&null==u||s&&u==a.key&&c==a.type)return e;if(r>(s?1:0))for(i=e-1,o=e+1;i>=0||o<t.length;)if((a=t[f=i>=0?i--:o++])!=m&&0==(2&a.__u)&&u==a.key&&c==a.type)return f;return-1}function N(n,t,e){"-"==t[0]?n.setProperty(t,e==m?"":e):n[t]=e==m?"":"number"!=typeof e||x.test(t)?e:e+"px"}function R(n,t,e,r,i){var o,f;n:if("style"==t)if("string"==typeof e)n.style.cssText=e;else{if("string"==typeof r&&(n.style.cssText=r=""),r)for(t in r)e&&t in e||N(n.style,t,"");if(e)for(t in e)r&&e[t]==r[t]||N(n.style,t,e[t])}else if("o"==t[0]&&"n"==t[1])o=t!=(t=t.replace(h,"$1")),f=t.toLowerCase(),t=f in n||"onFocusOut"==t||"onFocusIn"==t?f.slice(2):t.slice(2),n.l||(n.l={}),n.l[t+o]=e,e?r?e[s]=r[s]:(e[s]=l,n.addEventListener(t,o?y:p,o)):n.removeEventListener(t,o?y:p,o);else{if(i==_)t=t.replace(/xlink(H|:h)/,"h").replace(/sName$/,"s");else if("width"!=t&&"height"!=t&&"href"!=t&&"list"!=t&&"form"!=t&&"tabIndex"!=t&&"download"!=t&&"rowSpan"!=t&&"colSpan"!=t&&"role"!=t&&"popover"!=t&&t in n)try{n[t]=e==m?"":e;break n}catch(n){}"function"==typeof e||(e==m||!1===e&&"-"!=t[4]?n.removeAttribute(t):n.setAttribute(t,"popover"==t&&1==e?"":e))}}function q(n){return function(e){if(this.l){var r=this.l[e.type+n];if(e[a]==m)e[a]=l++;else if(e[a]<r[s])return;return r(t.event?t.event(e):e)}}}function B(n,e,r,i,o,f,u,c,a,s){var h,l,p,y,v,d,_,w,b,x,$,A,F,H,L,T,O=e.type;if(e.constructor!==g)return m;128&r.__u&&(a=!!(32&r.__u),f=[c=e.__e=r.__e]),(h=t.__b)&&h(e);n:if("function"==typeof O){l=u.length;try{if(b=e.props,x=O.prototype&&O.prototype.render,$=(h=O.contextType)&&i[h.__c],A=h?$?$.props.value:h.__:i,r.__c?w=(p=e.__c=r.__c).__=p.__E:(x?e.__c=p=new O(b,A):(e.__c=p=new P(b,A),p.constructor=O,p.render=W),$&&$.sub(p),p.state||(p.state={}),p.__n=i,y=p.__d=!0,p.__h=[],p._sb=[]),x&&p.__s==m&&(p.__s=p.state),x&&O.getDerivedStateFromProps!=m&&(p.__s==p.state&&(p.__s=M({},p.__s)),M(p.__s,O.getDerivedStateFromProps(b,p.__s))),v=p.props,d=p.state,p.__v=e,y)x&&O.getDerivedStateFromProps==m&&p.componentWillMount!=m&&p.componentWillMount(),x&&p.componentDidMount!=m&&p.__h.push(p.componentDidMount);else{if(x&&O.getDerivedStateFromProps==m&&b!==v&&p.componentWillReceiveProps!=m&&p.componentWillReceiveProps(b,A),e.__v==r.__v||!p.__e&&p.shouldComponentUpdate!=m&&!1===p.shouldComponentUpdate(b,p.__s,A)){e.__v!=r.__v&&(p.props=b,p.state=p.__s,p.__d=!1),e.__e=r.__e,e.__k=r.__k,e.__k.some(function(n){n&&(n.__=e)}),k.push.apply(p.__h,p._sb),p._sb=[],p.__h.length&&u.push(p),c=E(r);break n}p.componentWillUpdate!=m&&p.componentWillUpdate(b,p.__s,A),x&&p.componentDidUpdate!=m&&p.__h.push(function(){p.componentDidUpdate(v,d,_)})}if(p.context=A,p.props=b,p.__P=n,p.__e=!1,F=t.__r,H=0,x)p.state=p.__s,p.__d=!1,F&&F(e),h=p.render(p.props,p.state,p.context),k.push.apply(p.__h,p._sb),p._sb=[];else do{p.__d=!1,F&&F(e),h=p.render(p.props,p.state,p.context),p.state=p.__s}while(p.__d&&++H<25);p.state=p.__s,p.getChildContext!=m&&(i=M(M({},i),p.getChildContext())),x&&!y&&p.getSnapshotBeforeUpdate!=m&&(_=p.getSnapshotBeforeUpdate(v,d)),L=h!=m&&h.type===I&&h.key==m?J(h.props.children):h,c=j(n,C(L)?L:[L],e,r,i,o,f,u,c,a,s),p.base=e.__e,e.__u&=-161,p.__h.length&&u.push(p),w&&(p.__E=p.__=m)}catch(n){if(u.length=l,e.__v=m,a||f!=m){if(n.then){for(e.__u|=a?160:128;c&&8==c.nodeType&&c.nextSibling;)c=c.nextSibling;f!=m&&(f[f.indexOf(c)]=m),e.__e=c}else if(f!=m)for(T=f.length;T--;)S(f[T])}else e.__e=r.__e;e.__k==m&&(e.__k=r.__k||[]),n.then||D(e),t.__e(n,e,r)}}else f==m&&e.__v==r.__v?(e.__k=r.__k,e.__e=r.__e):c=e.__e=K(r.__e,e,r,i,o,f,u,a,s);return(h=t.diffed)&&h(e),128&e.__u?void 0:c}function D(n){n&&(n.__c&&(n.__c.__e=!0),n.__k&&n.__k.some(D))}function G(n,e,r){for(var i=0;i<r.length;i++)Q(r[i],r[++i],r[++i]);t.__c&&t.__c(e,n),n.some(function(e){try{n=e.__h,e.__h=[],n.some(function(n){n.call(e)})}catch(n){t.__e(n,e.__v)}})}function J(n){return"object"!=typeof n||n==m||n.__b>0?n:C(n)?n.map(J):n.constructor!==g?null:M({},n)}function K(e,r,i,o,f,u,c,a,s){var h,l,p,y,v,d,k,x=i.props||b,M=r.props,$=r.type;if("svg"==$?f=_:"math"==$?f="http://www.w3.org/1998/Math/MathML":f||(f=w),u!=m)for(h=0;h<u.length;h++)if((v=u[h])&&"setAttribute"in v==!!$&&($?v.localName==$:3==v.nodeType)){e=v,u[h]=m;break}if(e==m){if($==m)return document.createTextNode(M);e=document.createElementNS(f,$,M.is&&M),a&&(t.__m&&t.__m(r,u),a=!1),u=m}if($==m)x===M||a&&e.data==M||(e.data=M);else{if(u="textarea"==$&&M.defaultValue!=m?m:u&&n.call(e.childNodes),!a&&u!=m)for(x={},h=0;h<e.attributes.length;h++)x[(v=e.attributes[h]).name]=v.value;for(h in x)v=x[h],"dangerouslySetInnerHTML"==h?p=v:"children"==h||h in M||"value"==h&&"defaultValue"in M||"checked"==h&&"defaultChecked"in M||R(e,h,m,v,f);for(h in M)v=M[h],"children"==h?y=v:"dangerouslySetInnerHTML"==h?l=v:"value"==h?d=v:"checked"==h?k=v:a&&"function"!=typeof v||x[h]===v||R(e,h,v,x[h],f);if(l)a||p&&(l.__html==p.__html||l.__html==e.innerHTML)||(e.innerHTML=l.__html),r.__k=[];else if(p&&(e.innerHTML=""),j("template"==r.type?e.content:e,C(y)?y:[y],r,i,o,"foreignObject"==$?w:f,u,c,u?u[0]:i.__k&&E(i,0),a,s),u!=m)for(h=u.length;h--;)S(u[h]);a&&"textarea"!=$||(h="value","progress"==$&&d==m?e.removeAttribute("value"):d!=g&&(d!==e[h]||"progress"==$&&!d||"option"==$&&d!=x[h])&&R(e,h,d,x[h],f),h="checked",k!=g&&k!=e[h]&&R(e,h,k,x[h],f))}return e}function Q(n,e,r){try{if("function"==typeof n){var i="function"==typeof n.__u;i&&n.__u(),i&&e==m||(n.__u=n(e))}else n.current=e}catch(n){t.__e(n,r)}}function U(n,e,r){var i,o;if(t.unmount&&t.unmount(n),(i=n.ref)&&(i.current&&i.current!=n.__e||Q(i,m,e)),(i=n.__c)!=m){if(i.componentWillUnmount)try{i.componentWillUnmount()}catch(n){t.__e(n,e)}i.base=i.__P=i.__n=m}if(i=n.__k)for(o=0;o<i.length;o++)i[o]&&U(i[o],e,r||"function"!=typeof n.type);r||S(n.__e),n.__c=n.__=n.__e=g}function W(n,t,e){return this.constructor(n,e)}function X(e,r,i){var o,f,u,c;r==document&&(r=document.documentElement),t.__&&t.__(e,r),f=(o="function"==typeof i)?m:i&&i.__k||r.__k,u=[],c=[],B(r,e=(!o&&i||r).__k=$(I,m,[e]),f||b,b,r.namespaceURI,!o&&i?[i]:f?m:r.firstChild?n.call(r.childNodes):m,u,!o&&i?i:f?f.__e:r.firstChild,o,c),G(u,e,c),e.props.children=m}n=k.slice,t={__e:function(n,t,e,r){for(var i,o,f;t=t.__;)if((i=t.__c)&&!i.__)try{if((o=i.constructor)&&o.getDerivedStateFromError!=m&&(i.setState(o.getDerivedStateFromError(n)),f=i.__d),i.componentDidCatch!=m&&(i.componentDidCatch(n,r||{}),f=i.__d),f)return i.__E=i}catch(t){n=t}throw n}},e=0,r=function(n){return n!=m&&n.constructor===g},P.prototype.setState=function(n,t){var e;e=this.__s!=m&&this.__s!=this.state?this.__s:this.__s=M({},this.state),"function"==typeof n&&(n=n(M({},e),this.props)),n&&M(e,n),n!=m&&this.__v&&(t&&this._sb.push(t),L(this))},P.prototype.forceUpdate=function(n){this.__v&&(this.__e=!0,n&&this.__h.push(n),L(this))},P.prototype.render=I,i=[],f="function"==typeof Promise?Promise.prototype.then.bind(Promise.resolve()):setTimeout,u=function(n,t){return n.__v.__b-t.__v.__b},T.__r=0,c=Math.random().toString(8),a="__d"+c,s="__a"+c,h=/(PointerCapture)$|Capture$/i,l=0,p=q(!1),y=q(!0),v=0,d={__proto__:null,render:X,hydrate:function n(t,e){X(t,e,n)},createElement:$,h:$,Fragment:I,createRef:function(){return{current:m}},isValidElement:r,Component:P,cloneElement:function(t,e,r){var i,o,f,u,c=M({},t.props);for(f in t.type&&t.type.defaultProps&&(u=t.type.defaultProps),e)"key"==f?i=e[f]:"ref"==f?o=e[f]:c[f]=e[f]===g&&u!=g?u[f]:e[f];return arguments.length>2&&(c.children=arguments.length>3?n.call(arguments,2):r),A(t.type,c,i||t.key,o||t.ref,m)},createContext:function(n){function t(n){var e,r;return this.getChildContext||(e=new Set,(r={})[t.__c]=this,this.getChildContext=function(){return r},this.componentWillUnmount=function(){e=m},this.shouldComponentUpdate=function(n){this.props.value!=n.value&&e.forEach(function(n){n.__e=!0,L(n)})},this.sub=function(n){e.add(n);var t=n.componentWillUnmount;n.componentWillUnmount=function(){e&&e.delete(n),t&&t.call(n)}}),n.children}return t.__c="__cC"+v++,t.__=n,t.Provider=t.__l=(t.Consumer=function(n,t){return n.children(t)}).contextType=t,t},toChildArray:function n(t,e){return e=e||[],t==m||"boolean"==typeof t||(C(t)?t.some(function(t){n(t,e)}):e.push(t)),e},options:t},typeof module<"u"?module.exports=d:self.preact=d}();
+
+</script>
+<script>
+const {h,Component:PC,render}=preact,V={};
+class DCLogic extends PC{render(){return kids(this.props.t,Object.assign({},this.props,this.state,this.renderVals?this.renderVals():{}))}}
+const get=(e,s)=>{e=e.trim();if(e==='true')return true;if(e==='false')return false;return e.split('.').reduce((o,k)=>o==null?o:o[k],s)};
+const ex=(t,s)=>{const m=t.match(/^\s*\{\{([^}]*)\}\}\s*$/);return m?get(m[1],s):t.replace(/\{\{([^}]*)\}\}/g,(_,e)=>{const v=get(e,s);return v==null?'':v})};
+const EV={onclick:'onClick',onfocus:'onFocus',onmouseenter:'onMouseEnter'};
+const kids=(n,s)=>[...(n.content||n).childNodes].map(c=>node(c,s));
+function node(n,s){
+if(n.nodeType===3){const t=n.nodeValue;return t.includes('{{')?t.replace(/\{\{([^}]*)\}\}/g,(_,e)=>{const v=get(e,s);return v==null?'':v}):t}
+if(n.nodeType!==1)return null;
+const g=n.localName.replace(/^x-/,'');
+if(g==='sc-if')return ex(n.getAttribute('value'),s)?kids(n,s):null;
+if(g==='sc-for'){const a=n.getAttribute('as');return (ex(n.getAttribute('list'),s)||[]).map(x=>kids(n,Object.assign({},s,{[a]:x})))}
+const p={};
+for(const {name,value} of n.attributes){let k=name,v=value.includes('{{')?ex(value,s):value;
+if(k==='onchange')k=g==='select'?'onChange':'onInput';else if(EV[k])k=EV[k];
+else if(k==='value'&&!value.includes('{{')&&g==='input')k='defaultValue';
+else if(k.startsWith('aria-')&&typeof v==='boolean')v=String(v);
+p[k]=v}
+return h(g,p,kids(n,s))}
+V["agenda"]=(()=>{
+const DOC = [['Dra. Vanessa', 'Ortodoncia', 'la doctora Vanessa'], ['Dr. Hans', 'Endodoncia', 'el doctor Hans'], ['Dra. Joan', 'Cirugía oral', 'la doctora Joan']], SE = ['Los Olivos', 'Lince'];
+const EST = { 'Por confirmar': ['#ffffff', '#7f99a3', '#17323f'], 'Confirmada': ['#d9f0ef', '#189d9e', '#0a3d3e'], 'En sala': ['#0f5c8c', '#0f5c8c', '#ffffff'], 'Atendida': ['#e3e9ec', '#e3e9ec', '#3f5863'], 'No vino': ['#fbe3de', '#c62f1d', '#7d1f0f'] };
+const MOT = [['Control de ortodoncia', 1], ['Evaluación', 1], ['Resina', 2], ['Conducto', 3], ['Extracción', 2]];
+const hora = (i) => { const h = 9 + Math.floor(i / 2); return (h > 12 ? h - 12 : h) + (i % 2 ? ':30' : ':00'); }, horaL = (i) => hora(i).replace(':00', '') + (i < 6 ? ' a. m.' : ' p. m.'), horaT = (i) => hora(i) + (i < 6 ? ' a. m.' : ' p. m.');
+const CI = [
+[0, 0, 0, 1, 'María Q.', 'Control de ortodoncia', 'Atendida'], [0, 0, 1, 1, 'Luis R.', 'Control de ortodoncia', 'Atendida'], [0, 0, 3, 1, 'Ana P.', 'Evaluación', 'En sala'], [0, 0, 4, 1, 'José T.', 'Control de ortodoncia', 'Confirmada'], [0, 0, 12, 1, 'Carla M.', 'Control de ortodoncia', 'Por confirmar'], [0, 0, 13, 2, 'Diego S.', 'Instalación de brackets', 'Confirmada'],
+[0, 1, 0, 3, 'Rosa V.', 'Conducto', 'Atendida'], [0, 1, 4, 3, 'Pedro L.', 'Conducto', 'Confirmada'], [0, 1, 10, 2, 'Elena C.', 'Resina', 'Por confirmar'], [0, 1, 15, 3, 'Raúl G.', 'Conducto', 'Confirmada'],
+[0, 2, 1, 2, 'Julia N.', 'Extracción', 'No vino'], [0, 2, 5, 2, 'Marco A.', 'Extracción', 'Confirmada'], [0, 2, 11, 1, 'Sofía B.', 'Evaluación', 'Por confirmar'],
+[1, 0, 2, 1, 'Inés F.', 'Control de ortodoncia', 'Confirmada'], [1, 0, 10, 1, 'Bruno D.', 'Evaluación', 'Por confirmar'], [1, 1, 3, 3, 'Olga H.', 'Conducto', 'Confirmada'], [1, 2, 4, 2, 'Iván Z.', 'Extracción', 'Por confirmar']
+].map((x, i) => ({ id: i, s: x[0], d: x[1], i: x[2], n: x[3], p: x[4], m: x[5], e: x[6] }));
+const RE = [[[0, 0, 'Camila', 'Confirmada'], [1, 1, 'Jorge', 'Sin confirmar'], [3, 0, 'Lucía', 'Sin confirmar'], [6, 2, 'Andrés', 'Sin confirmar'], [13, 1, 'Teresa', 'Sin confirmar']], [[2, 0, 'María', 'Sin confirmar'], [5, 2, 'Hugo', 'Confirmada'], [11, 1, 'Paula', 'Sin confirmar']]];
+const ESP = [['Nora J.', 'Evaluación', 1], ['Víctor E.', 'Control de ortodoncia', 1], ['Gladys O.', 'Resina', 2]];
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { v: 0, s: 0, c: CI, sel: 2, nv: null, lib: null, mo: 0, pac: '', env: {}, rm: 1, msg: '' }; }
+renderVals() {
+const s = this.state, k = (on) => ({ on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f' });
+const mias = s.c.filter((x) => x.s === s.s), en = (d, i) => mias.find((x) => x.d === d && i >= x.i && i < x.i + x.n), hueco = (d, i) => { let n = 0; while (i + n < 20 && !en(d, i + n)) n++; return n; };
+const c = mias.find((x) => x.id === s.sel), nv = s.nv, cabe = nv ? hueco(nv.d, nv.i) : 0, mo = MOT[s.mo], entra = mo[1] <= cabe;
+const L = RE[s.s], q = L[Math.min(s.rm, L.length - 1)], ek = (j) => s.s + '-' + j;
+return {
+vistas: ['Hoy, lunes 28', 'Recordatorios de mañana'].map((t, i) => Object.assign(k(s.v === i), { t, pick: () => this.setState({ v: i, msg: '' }) })),
+sedes: SE.map((t, i) => Object.assign(k(s.s === i), { t, pick: () => this.setState({ s: i, sel: null, nv: null, lib: null, msg: '' }) })),
+hoy: s.v === 0, man: s.v === 1, horas: Array.from({ length: 10 }, (_, i) => hora(i * 2)),
+cols: DOC.map((x, d) => ({ n: x[0], e: x[1],
+libres: Array.from({ length: 20 }, (_, i) => i).filter((i) => !en(d, i)).map((i) => { const on = !!nv && nv.d === d && nv.i === i; return { nombre: 'Libre a las ' + horaT(i) + ' con ' + x[0], top: i * 44 + 'px', t: on ? 'Nueva cita' : '', linea: i % 2 ? '#e8eff2' : '#cfdfe4', fondo: on ? '#e4f0f4' : 'transparent', pick: () => this.setState({ nv: { d, i }, sel: null, lib: null, msg: '' }) }; }),
+citas: mias.filter((a) => a.d === d).map((a) => ({ h: hora(a.i), p: a.p, m: a.m, on: s.sel === a.id, top: a.i * 44 + 1 + 'px', alto: a.n * 44 - 3 + 'px', fondo: EST[a.e][0], borde: EST[a.e][1], texto: EST[a.e][2], aro: s.sel === a.id ? '3px solid #e0a100' : 'none', pick: () => this.setState({ sel: a.id, nv: null, lib: null, msg: '' }) })) })),
+verCita: !!c, verNueva: !!nv, verLibre: !!s.lib, verNada: !c && !nv && !s.lib,
+c: c ? { p: c.p, det: c.m + ', ' + horaT(c.i) + ', ' + c.n * 30 + ' minutos', doc: DOC[c.d][0] + ', sede ' + SE[c.s] } : { p: '', det: '', doc: '' },
+estados: Object.keys(EST).map((t) => Object.assign(k(!!c && c.e === t), { t, pick: () => this.setState({ c: s.c.map((x) => x.id === s.sel ? Object.assign({}, x, { e: t }) : x) }) })),
+cancelar: () => this.setState({ c: s.c.filter((x) => x.id !== s.sel), lib: { d: c.d, i: c.i }, sel: null }),
+nv: nv ? { det: 'Hoy, ' + horaT(nv.i) + ', ' + DOC[nv.d][0] + ', sede ' + SE[s.s], p: s.pac, aviso: entra ? 'Termina: ' + horaT(nv.i + mo[1]) : 'No entra: solo hay ' + cabe * 30 + ' minutos libres.' } : { det: '', p: '', aviso: '' },
+setPac: (e) => this.setState({ pac: e.target.value }),
+motivos: MOT.map((x, i) => Object.assign(k(s.mo === i), { t: x[0] + ', ' + x[1] * 30 + ' min', pick: () => this.setState({ mo: i }) })),
+guardar: () => { if (!nv || !entra) return; if (!s.pac.trim()) { this.setState({ msg: 'Escribe el nombre del paciente.' }); return; } const id = Math.max(...s.c.map((x) => x.id)) + 1; this.setState({ c: s.c.concat([{ id, s: s.s, d: nv.d, i: nv.i, n: mo[1], p: s.pac.trim(), m: mo[0], e: 'Por confirmar' }]), sel: id, nv: null, pac: '', msg: 'Cita guardada.' }); },
+lib: { det: s.lib ? DOC[s.lib.d][0] + ', ' + horaT(s.lib.i) : '' },
+espera: s.lib ? ESP.filter((w) => w[2] <= hueco(s.lib.d, s.lib.i)).map((w) => ({ p: w[0], m: w[1] + ', ' + w[2] * 30 + ' min', pick: () => this.setState({ msg: 'Mensaje listo para ' + w[0] + '.' }) })) : [],
+msg: s.msg,
+cuenta: L.filter((_, j) => s.env[ek(j)]).length + ' de ' + L.filter((x) => x[3] !== 'Confirmada').length + ' recordatorios enviados',
+rec: L.map((x, j) => { const ok = !!s.env[ek(j)], conf = x[3] === 'Confirmada'; return { h: horaT(x[0]), p: x[2], d: DOC[x[1]][0], e: conf ? 'Ya confirmó' : ok ? 'Recordatorio enviado' : 'Sin confirmar', b: conf ? 'Ver mensaje' : ok ? 'Enviar otra vez' : 'Recordar', fondo: conf || ok ? '#ffffff' : '#0f5c8c', texto: conf || ok ? '#0f5c8c' : '#ffffff', pick: () => this.setState({ rm: j, env: conf ? s.env : Object.assign({}, s.env, { [ek(j)]: true }) }) }; }),
+texto: 'Hola, ' + q[2] + '. Te recordamos tu cita en Odontotrends ' + SE[s.s] + ', mañana a la' + (hora(q[0])[0] === '1' && hora(q[0])[1] === ':' ? ' ' : 's ') + horaL(q[0]) + ', con ' + DOC[q[1]][2] + '. Si necesitas reprogramarla, responde a este mensaje.'
+};
+}
+}
+
+return Component})();
+V["historia"]=(()=>{
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { sel: { 'Alergias': true } }; }
+renderVals() {
+const xs = ['Alergias', 'Diabetes', 'Hipertensión', 'Problemas del corazón', 'Problemas de coagulación', 'Asma', 'Embarazo', 'Fuma'];
+return { items: xs.map((t) => { const on = !!this.state.sel[t]; return { t, on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f', pick: () => this.setState({ sel: Object.assign({}, this.state.sel, { [t]: !on }) }) }; }) };
+}
+}
+
+return Component})();
+V["odontograma"]=(()=>{
+const R = '#c62f1d', A = '#1b57c4';
+const HALL = [['caries', 'Caries', R, 1], ['bien', 'Restauración en buen estado', A, 1], ['mal', 'Restauración en mal estado', R, 1], ['cbien', 'Corona en buen estado', A, 0], ['cmal', 'Corona en mal estado', R, 0], ['aus', 'Pieza ausente', A, 0]];
+const rango = (q, a, b) => { const r = []; for (let i = a; a > b ? i >= b : i <= b; i += a > b ? -1 : 1) r.push(q * 10 + i); return r; };
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+const ini = { 16: { v: {}, o: 'caries', d: 'caries' }, 26: { o: 'bien' }, 36: { g: 'cbien' }, 46: { o: 'mal', m: 'mal' }, 48: { g: 'aus' }, 11: { m: 'caries' } };
+delete ini[16].v;
+this.state = { ver: 0, sel: 16, h: 'caries', datos: [ini, JSON.parse(JSON.stringify(Object.assign({}, ini, { 11: { m: 'bien' } })))] };
+}
+poner(n, val) { const ds = this.state.datos.slice(); ds[this.state.ver] = Object.assign({}, ds[this.state.ver], { [n]: val }); this.setState({ datos: ds }); }
+renderVals() {
+const s = this.state, D = s.datos[s.ver], col = (k) => (HALL.find((x) => x[0] === k) || [])[2];
+const diente = (n, i, arr) => { const t = D[n] || {}, on = n === s.sel, o = { n, on, nombre: 'Pieza ' + n, corte: i === arr.length / 2 - 1 ? '14px' : '0px', borde: on ? '#189d9e' : 'transparent', fondo: on ? '#d9f0ef' : 'transparent', corona: t.g && t.g[0] === 'c' ? col(t.g) : 'none', aspa: t.g === 'aus' ? A : 'none', pick: () => this.setState({ sel: n }) }; ['v', 'm', 'l', 'd', 'o'].forEach((k) => { o['f' + k] = t[k] ? col(t[k]) : '#ffffff'; });
+const izq = [1, 4, 5, 8].includes(Math.floor(n / 10)); if (izq) { const x = o.fm; o.fm = o.fd; o.fd = x; }
+if (n > 30 && n < 50 || n > 70) { const y = o.fv; o.fv = o.fl; o.fl = y; } return o; };
+const filas = [rango(1, 8, 1).concat(rango(2, 1, 8)), rango(5, 5, 1).concat(rango(6, 1, 5)), rango(8, 5, 1).concat(rango(7, 1, 5)), rango(4, 8, 1).concat(rango(3, 1, 8))].map((a) => ({ dientes: a.map(diente) }));
+const act = D[s.sel] || {}, H = HALL.find((x) => x[0] === s.h), q = Math.floor(s.sel / 10), sup = [1, 2, 5, 6].includes(q), ant = s.sel % 10 <= 3;
+return {
+filas, pieza: s.sel, conCaras: !!H[3],
+aviso: s.ver ? 'Registra cómo avanza el tratamiento. El inicial no se modifica.' : 'Solo lo observado en el primer examen. Al firmarlo queda cerrado.',
+vers: ['Inicial', 'Evolución'].map((t, i) => ({ t, on: s.ver === i, fondo: s.ver === i ? '#0f5c8c' : '#ffffff', texto: s.ver === i ? '#ffffff' : '#0f5c8c', pick: () => this.setState({ ver: i }) })),
+hall: HALL.map((x) => ({ t: x[1], color: x[2], on: s.h === x[0], borde: s.h === x[0] ? '#0f5c8c' : '#9fb6be', fondo: s.h === x[0] ? '#e4f0f4' : '#ffffff', pick: () => { this.setState({ h: x[0] }); if (!x[3]) this.poner(s.sel, { g: x[0] }); } })),
+caras: [['v', 'Vestibular'], ['l', sup ? 'Palatina' : 'Lingual'], ['m', 'Mesial'], ['d', 'Distal'], ['o', ant ? 'Incisal' : 'Oclusal']].map(([k, t]) => { const on = !!act[k]; return { t, on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f', pick: () => { const nv = Object.assign({}, act); delete nv.g; if (act[k] === s.h) delete nv[k]; else nv[k] = s.h; this.poner(s.sel, nv); } }; }),
+limpiar: () => this.poner(s.sel, {})
+};
+}
+}
+
+return Component})();
+V["atencion"]=(()=>{
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { t: 'Definitivo' }; }
+renderVals() { return { tipos: ['Presuntivo', 'Definitivo', 'Repetido'].map((t) => { const on = this.state.t === t; return { t, on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f', pick: () => this.setState({ t }) }; }) }; }
+}
+
+return Component})();
+V["plan"]=(()=>{
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { a: { 0: true, 1: true } }; }
+renderVals() {
+const xs = ['En qué consiste el procedimiento', 'Riesgos y molestias posibles', 'Otras alternativas', 'Qué pasa si no se hace'], a = this.state.a, n = xs.filter((_, i) => a[i]).length;
+return { estado: n === 4 ? 'Listo para imprimir y firmar.' : 'Faltan ' + (4 - n) + ' puntos por explicar.', pts: xs.map((t, i) => ({ t, on: !!a[i], borde: a[i] ? '#0f5c8c' : '#9fb6be', fondo: a[i] ? '#e4f0f4' : '#ffffff', marca: a[i] ? 1 : 0, pick: () => this.setState({ a: Object.assign({}, a, { [i]: !a[i] }) }) })) };
+}
+}
+
+return Component})();
+V["presupuesto"]=(()=>{
+const S = (n) => 'S/ ' + Math.round(n).toLocaleString('en-US');
+const X = [['16', 'Resina profunda', 170, 0], ['46', 'Cambio de resina', 170, 0], ['38', 'Extracción de muela del juicio', 350, 0], ['11', 'Resina simple', 120, 1], ['Todas', 'Limpieza dental', 140, 1]];
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { a: { 0: true, 1: true, 3: true, 4: true }, d: '0', m: '100', medio: 'Yape o Plin', h: [{ f: '12/11/2026', m: 'Tarjeta', n: 140 }, { f: '03/06/2026', m: 'Efectivo', n: 120 }] }; }
+renderVals() {
+const s = this.state, k = (on) => ({ on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f' });
+const d = Math.min(100, Math.max(0, parseFloat(s.d) || 0)), hecho = X.reduce((t, x) => t + (x[3] ? x[2] : 0), 0);
+const pend = X.reduce((t, x, i) => t + (!x[3] && s.a[i] ? x[2] : 0), 0) * (1 - d / 100), total = hecho + pend, pag = s.h.reduce((t, x) => t + x.n, 0), dif = pag - hecho;
+return {
+filas: X.map((x, i) => Object.assign(k(!!s.a[i]), { p: x[0], t: x[1], precio: S(x[2]), e: x[3] ? 'Realizado' : s.a[i] ? 'Pendiente' : 'En espera', fijo: !!x[3], libre: !x[3], et: s.a[i] ? 'Sí, acepta' : 'Todavía no', pick: () => this.setState({ a: Object.assign({}, s.a, { [i]: !s.a[i] }) }) })),
+desc: s.d, setDesc: (e) => this.setState({ d: e.target.value }), total: S(total), pagado: S(pag), hecho: S(hecho), falta: S(Math.max(0, total - pag)),
+aviso: dif > 0 ? 'Tiene ' + S(dif) + ' a favor para lo que sigue.' : dif < 0 ? 'Debe ' + S(-dif) + ' por lo ya realizado.' : 'Al día: lo realizado está pagado.',
+avisoFondo: dif < 0 ? '#fbe3de' : '#d9f0ef', avisoTexto: dif < 0 ? '#8f2411' : '#0a5455',
+monto: s.m, setMonto: (e) => this.setState({ m: e.target.value }),
+medios: ['Efectivo', 'Yape o Plin', 'Tarjeta', 'Transferencia'].map((t) => Object.assign(k(s.medio === t), { t, pick: () => this.setState({ medio: t }) })),
+pagar: () => { const n = parseFloat(s.m); if (n > 0) this.setState({ m: '', h: [{ f: '28/12/2026', m: s.medio, n }].concat(s.h) }); },
+hist: s.h.map((x) => ({ f: x.f, m: x.m, s: S(x.n) }))
+};
+}
+}
+
+return Component})();
+V["ortodoncia"]=(()=>{
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { sup: 'NiTi 0.016 x 0.022', inf: 'NiTi 0.016', h: 'Buena', n: {}, p: '4 semanas', ok: false, filas: [
+{ f: '11/11/2026', a: 'NiTi 0.016 x 0.022 / NiTi 0.016', h: 'Regular', n: 'Se explicó cepillado', c: 'Pagada' },
+{ f: '14/10/2026', a: 'NiTi 0.016 / NiTi 0.016', h: 'Regular', n: 'Bracket despegado', c: 'Pagada' },
+{ f: '07/10/2026', a: 'Sin cambio', h: 'Sin dato', n: 'No vino', c: 'No aplica' },
+{ f: '02/09/2026', a: 'NiTi 0.016 / NiTi 0.014', h: 'Buena', n: 'Sin novedades', c: 'Pagada' },
+{ f: '05/08/2026', a: 'NiTi 0.014 / NiTi 0.014', h: 'Buena', n: 'Sin novedades', c: 'Pagada' },
+{ f: '08/07/2026', a: 'NiTi 0.014 / NiTi 0.014', h: 'Buena', n: 'Sin novedades', c: 'Pagada' }] }; }
+renderVals() {
+const s = this.state, k = (on) => ({ on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f' });
+const uno = (xs, key) => xs.map((t) => Object.assign(k(s[key] === t), { t, pick: () => this.setState({ [key]: t }) }));
+const N = ['Bracket despegado', 'Cambio de ligas', 'Usa elásticos', 'Molestia'], fecha = { '4 semanas': '25/01/2027', '5 semanas': '01/02/2027', '6 semanas': '08/02/2027' }[s.p], n = s.ok ? 6 : 5;
+return {
+sup: s.sup, inf: s.inf, set_sup: (e) => this.setState({ sup: e.target.value }), set_inf: (e) => this.setState({ inf: e.target.value }),
+hig: uno(['Buena', 'Regular', 'Mala'], 'h'), prox: uno(['4 semanas', '5 semanas', '6 semanas'], 'p'),
+nov: N.map((t) => Object.assign(k(!!s.n[t]), { t, pick: () => this.setState({ n: Object.assign({}, s.n, { [t]: !s.n[t] }) }) })),
+boca: s.ok ? 'arco superior ' + s.filas[0].a.split(' / ')[0] + ' y arco inferior ' + s.filas[0].a.split(' / ')[1] + '.' : 'arco superior NiTi 0.016 x 0.022 y arco inferior NiTi 0.016.',
+ritmo: s.ok ? 'Se perdió la cita del 07/10/2026. El resto está al día.' : 'Se perdió la cita del 07/10/2026 y falta el control de diciembre.', nctl: n, avance: Math.round(n / 18 * 100) + '%', cuota: s.ok ? 'Falta cobrar el control de hoy: S/ 180.' : 'Al día: 5 controles y 5 cuotas pagadas.', cFondo: s.ok ? '#fbe3de' : '#d9f0ef', cTexto: s.ok ? '#8f2411' : '#0a5455',
+btn: s.ok ? 'Control registrado' : 'Registrar control', msg: s.ok ? 'La cuota de hoy pasó a caja y la próxima cita quedó propuesta para el ' + fecha + '.' : 'Al registrar, la cuota pasa a caja y se propone la próxima cita: ' + fecha + '.',
+registrar: () => { if (!s.ok) this.setState({ ok: true, filas: [{ f: '28/12/2026', a: s.sup + ' / ' + s.inf, h: s.h, n: N.filter((t) => s.n[t]).join(', ') || 'Sin novedades', c: 'Por cobrar' }].concat(s.filas) }); },
+filas: s.filas
+};
+}
+}
+
+return Component})();
+V["reportes"]=(()=>{
+const S = (n) => 'S/ ' + n.toLocaleString('en-US'), M = ['Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'], ML = ['Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const I = [[14200, 15100, 14800, 16300, 17100, 18400], [4100, 5300, 6200, 7000, 8100, 9200]], C = [[118, 124, 121, 131, 136, 142], [36, 44, 52, 57, 66, 74]];
+const AG = [[163, 166], [81, 86]], NV = [[19, 16], [11, 8]], PE = [[40, 42], [22, 24]], PA = [[22, 26], [11, 14]];
+const P = [[5, 3, 'pacientes de ortodoncia sin control hace más de 6 semanas', 'Contactar'], [7, 4, 'presupuestos aceptados sin cita programada', 'Agendar'], [4, 2, 'pacientes con deuda por tratamientos ya realizados', 'Ver deudas'], [4, 2, 'citas de mañana sin confirmar', 'Recordar']];
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { sede: 'Ambas sedes', m: 5, tabla: false }; }
+renderVals() {
+const s = this.state, ix = s.sede === 'Los Olivos' ? [0] : s.sede === 'Lince' ? [1] : [0, 1], sum = (A, j) => ix.reduce((t, i) => t + A[i][j], 0), k = (on) => ({ on, borde: on ? '#0f5c8c' : '#9fb6be', fondo: on ? '#0f5c8c' : '#ffffff', texto: on ? '#ffffff' : '#17323f' });
+const mk = (A, max, f, eje) => ({ ejes: [4, 3, 2, 1, 0].map((q) => eje(max * q / 4)), lectura: ML[s.m] + ': ' + ix.map((i) => ['Los Olivos', 'Lince'][i] + ' ' + f(A[i][s.m])).join(', ') + '.',
+meses: M.map((t, j) => ({ t, a: f(A[0][j]), b: f(A[1][j]), on: s.m === j, peso: s.m === j ? 800 : 400, fondo: s.m === j ? 'rgba(15,92,140,0.08)' : 'transparent', nombre: ML[j] + ', Los Olivos ' + f(A[0][j]) + ', Lince ' + f(A[1][j]), barras: ix.map((i) => ({ alto: A[i][j] / max * 100 + '%', color: ['#0f5c8c', '#189d9e'][i] })), pick: () => { if (s.m !== j) this.setState({ m: j }); } })) });
+const pc = (a, b) => Math.round(a / b * 100), dif = (a, b, u) => (a === b ? 'Igual que en noviembre' : Math.abs(a - b) + u + (a > b ? ' más' : ' menos') + ' que en noviembre');
+const i1 = sum(I, 5), i0 = sum(I, 4), c1 = sum(C, 5), c0 = sum(C, 4), v1 = pc(sum(NV, 1), sum(AG, 1)), v0 = pc(sum(NV, 0), sum(AG, 0)), a1 = pc(sum(PA, 1), sum(PE, 1)), a0 = pc(sum(PA, 0), sum(PE, 0));
+return {
+sedes: ['Ambas sedes', 'Los Olivos', 'Lince'].map((t) => Object.assign(k(s.sede === t), { t, pick: () => this.setState({ sede: t }) })),
+grafico: !s.tabla, tabla: s.tabla, verTxt: s.tabla ? 'Ver gráficos' : 'Ver tablas', cambiar: () => this.setState({ tabla: !s.tabla }),
+kpi: [{ t: 'Cobrado', v: S(i1), d: dif(pc(i1, i0), 100, ' %') }, { t: 'Citas atendidas', v: c1, d: dif(c1, c0, '') }, { t: 'Pacientes que no vinieron', v: v1 + ' %', d: dif(v1, v0, ' puntos') }, { t: 'Presupuestos aceptados', v: a1 + ' %', d: dif(a1, a0, ' puntos') }],
+ing: mk(I, 20000, S, (n) => n ? n / 1000 + ' mil' : '0'), cit: mk(C, 160, (n) => '' + n, (n) => '' + n),
+pend: P.map((x) => ({ n: ix.reduce((t, i) => t + x[i], 0), t: x[2], b: x[3] }))
+};
+}
+}
+
+return Component})();
+
+const app=document.getElementById('app');
+function go(){const id=location.hash.slice(1),k=V[id]?id:'agenda',t=document.getElementById('t-'+k);
+document.title='Odontotrends Gestión | '+t.dataset.t;render(null,app);render(h(V[k],{t}),app);scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+</script></body></html>
