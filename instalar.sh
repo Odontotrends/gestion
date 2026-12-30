@@ -190,7 +190,7 @@ server {
   ssl_certificate /etc/letsencrypt/live/$DOM/fullchain.pem;
   ssl_certificate_key /etc/letsencrypt/live/$DOM/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3; ssl_session_cache shared:G:5m; ssl_session_tickets off;
-  server_tokens off; client_max_body_size 64k; root $D/web;
+  server_tokens off; client_max_body_size 256k; root $D/web;
   add_header Strict-Transport-Security "max-age=31536000" always;
   add_header X-Content-Type-Options nosniff always;
   add_header Referrer-Policy no-referrer always;
@@ -231,6 +231,23 @@ set -e
 t=\$(mktemp); curl -fsSL -o \$t "$REPO/instalar.sh?\$(date +%s)"; DOM=$DOM REPO=$REPO bash \$t
 S
 chmod 755 /usr/local/bin/actualizar
+
+cat > /usr/local/bin/borrar-pruebas <<'S'
+#!/bin/bash
+# Borra pacientes, citas y pagos de prueba. Conserva usuarios, precios, profesionales y la actividad.
+set -euo pipefail
+sql() { (cd /; runuser -u postgres -- psql -qAtX -v ON_ERROR_STOP=1 -d gestion "$@"); }
+n=$(sql -c "select count(*) from app.pacientes")
+if [ "$n" -gt 30 ]; then echo "Hay $n pacientes: parece la base real. No se borra nada."; exit 1; fi
+echo "Se borraran $n pacientes de prueba con sus citas, historias y pagos."
+read -rp "Escribe borrar y Enter para continuar: " R
+[ "${R,,}" = borrar ] || { echo "No se borro nada."; exit 0; }
+systemctl start gestion-respaldo.service
+cp "$(ls -t /var/backups/gestion/*.dump | head -1)" /var/backups/gestion/antes-de-borrar-$(date +%F-%H%M).copia
+sql -c "truncate app.pacientes, app.citas, app.espera, app.odontogramas, app.atenciones, app.notas, app.tratamientos, app.pagos, app.consentimientos, app.ortodoncias, app.controles, app.imagenes; insert into app.auditoria (accion, detalle) values ('pruebas_borradas', jsonb_build_object('pacientes', $n))"
+echo "LISTO. La base quedo sin pacientes."
+S
+chmod 755 /usr/local/bin/borrar-pruebas
 
 paso "6 de 6: comprobacion"
 ok=

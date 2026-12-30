@@ -17,6 +17,8 @@ create table if not exists app.pacientes (
   nombre text not null check (length(btrim(nombre)) between 3 and 160), nacimiento date check (nacimiento > '1900-01-01'), telefono text not null default '',
   datos jsonb not null default '{}', antecedentes jsonb not null default '{}', alergias text not null default '', alta_basica date,
   creado timestamptz not null default now(), unique (clinica, tipo_doc, doc), unique (id, clinica));
+alter table app.pacientes add column if not exists sede_registro uuid references app.sedes, add column if not exists historia text not null default '';
+do $$ begin if not exists (select 1 from pg_constraint where conname = 'pacientes_historia') then alter table app.pacientes add constraint pacientes_historia check (historia in ('','Sí','No')); end if; end $$;
 create table if not exists app.citas (
   id uuid primary key default gen_random_uuid(), clinica uuid not null references app.clinicas, sede uuid not null, profesional uuid not null references app.profesionales,
   paciente uuid, nombre text not null, telefono text not null default '', inicio timestamptz not null, minutos int not null check (minutos between 15 and 480),
@@ -101,7 +103,7 @@ create or replace function app.anotar_p(a text, p uuid, d jsonb default '{}') re
 create or replace function app.plano(t text) returns text language sql immutable set search_path = '' as $$ select translate(lower(t), 'áéíóúüñ', 'aeiouun') $$;
 create or replace function app.corto(d jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$ begin
   if jsonb_typeof(d) is distinct from 'object' then raise exception 'Datos no válidos'; end if;
-  if octet_length(d::text) > 30000 then raise exception 'El texto es demasiado largo'; end if; return d; end $$;
+  if octet_length(d::text) > 150000 then raise exception 'El texto es demasiado largo'; end if; return d; end $$;
 create or replace function app.hoy() returns date language sql stable set search_path = '' as $$ select (now() at time zone 'America/Lima')::date $$;
 create or replace function app.dia(t timestamptz) returns date language sql stable set search_path = '' as $$ select (t at time zone 'America/Lima')::date $$;
 create or replace function app.neto(t app.tratamientos) returns numeric language sql immutable set search_path = '' as $$ select round(t.precio * (1 - t.descuento / 100), 2) $$;
@@ -140,8 +142,10 @@ declare c uuid := (d->>'clinica')::uuid; q text := replace(replace(replace(app.p
     where p.clinica = c and (q = '' or app.plano(p.nombre) like '%' || replace(q, ' ', '%') || '%' or lower(p.doc) like q || '%' or (q ~ '^[0-9]{4,}$' and p.telefono like '%' || q || '%'))
     order by case when q = '' then p.creado end desc, p.nombre limit 30) x); end $$;
 create or replace function api.paciente_guardar(d jsonb) returns uuid language plpgsql security definer set search_path = '' as $$
-declare i uuid := (d->>'id')::uuid; c uuid := coalesce(app.clinica_de(i), (d->>'clinica')::uuid); nac date; dc text := upper(regexp_replace(coalesce(d->>'doc', ''), '\s', '', 'g')); ex jsonb := app.corto(coalesce(d->'datos', '{}')); begin
+declare i uuid := (d->>'id')::uuid; c uuid := coalesce(app.clinica_de(i), (d->>'clinica')::uuid); nac date; dc text := upper(regexp_replace(coalesce(d->>'doc', ''), '\s', '', 'g')); ex jsonb := app.corto(coalesce(d->'datos', '{}')); sr uuid := (nullif(d->>'sede_registro', ''))::uuid; hi text := coalesce(d->>'historia', ''); begin
   perform app.exigir(c, '{admin_clinica,admin_sede,recepcion,asistente,odontologo}');
+  if sr is not null and not exists (select 1 from app.sedes where id = sr and clinica = c) then raise exception 'Elige una sede de la clínica'; end if;
+  if i is null and (sr is null or hi = '') then raise exception 'Indica la sede de registro y si tiene historia clínica'; end if;
   if i is not null and not exists (select 1 from app.pacientes where id = i) then raise exception 'No existe ese paciente'; end if;
   nac := nullif(d->>'nacimiento', '')::date;
   if nac > app.hoy() then raise exception 'La fecha de nacimiento no puede ser futura'; end if;
@@ -150,11 +154,40 @@ declare i uuid := (d->>'id')::uuid; c uuid := coalesce(app.clinica_de(i), (d->>'
   if dc = '' then raise exception 'Escribe el número de documento'; end if;
   if nac > app.hoy() - interval '18 years' and coalesce(btrim(ex->>'resp_nombre'), '') = '' then raise exception 'Es menor de edad: escribe el nombre del responsable'; end if;
   if exists (select 1 from app.pacientes where clinica = c and tipo_doc = d->>'tipo_doc' and doc = dc and id is distinct from i) then raise exception 'Ya hay un paciente con ese documento'; end if;
-  if i is null then insert into app.pacientes (clinica, tipo_doc, doc, nombre, nacimiento, telefono, datos) values (c, d->>'tipo_doc', dc, btrim(d->>'nombre'), nac, coalesce(d->>'telefono', ''), ex) returning id into i;
+  if i is null then insert into app.pacientes (clinica, tipo_doc, doc, nombre, nacimiento, telefono, datos, sede_registro, historia) values (c, d->>'tipo_doc', dc, btrim(d->>'nombre'), nac, coalesce(d->>'telefono', ''), ex, sr, hi) returning id into i;
     perform app.anotar_p('paciente_creado', i);
-  else update app.pacientes set tipo_doc = d->>'tipo_doc', doc = dc, nombre = btrim(d->>'nombre'), nacimiento = nac, telefono = coalesce(d->>'telefono', ''), datos = ex where id = i;
+  else update app.pacientes set tipo_doc = d->>'tipo_doc', doc = dc, nombre = btrim(d->>'nombre'), nacimiento = nac, telefono = coalesce(d->>'telefono', ''), datos = ex, sede_registro = sr, historia = hi where id = i;
     perform app.anotar_p('filiacion_editada', i); end if;
   return i; end $$;
+-- Lista completa con filtros: sede de registro, historia clínica y datos por revisar.
+create or replace function api.padron(d jsonb) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare c uuid := (d->>'clinica')::uuid; q text := replace(replace(replace(app.plano(btrim(coalesce(d->>'q', ''))), '\', ''), '%', ''), '_', ''); s text := coalesce(d->>'sede', ''); hi text := coalesce(d->>'historia', ''); rv boolean := coalesce((d->>'revisar')::boolean, false); n int := greatest(0, coalesce((d->>'desde')::int, 0)); begin perform app.exigir(c, app.todos());
+  return (with f as (select p.* from app.pacientes p where p.clinica = c
+      and (q = '' or app.plano(p.nombre) like '%' || replace(q, ' ', '%') || '%' or lower(p.doc) like q || '%' or (q ~ '^[0-9]{4,}$' and p.telefono like '%' || q || '%'))
+      and (s = '' or (s = 'sin' and p.sede_registro is null) or p.sede_registro::text = s) and (hi = '' or (hi = 'sin' and p.historia = '') or p.historia = hi) and (not rv or coalesce(p.datos->>'revisar', '') <> ''))
+    select jsonb_build_object('total', (select count(*) from f), 'lista', (select coalesce(jsonb_agg(x), '[]') from (select f.id, f.nombre, f.tipo_doc, f.doc, f.telefono, f.nacimiento, f.historia, z.nombre sede, coalesce(f.datos->>'revisar', '') <> '' revisar from f left join app.sedes z on z.id = f.sede_registro order by app.plano(f.nombre), f.id limit 50 offset n) x))); end $$;
+
+-- Carga masiva desde Excel. Omite a quien ya existe; se puede repetir sin duplicar.
+create or replace function api.pacientes_importar(d jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare c uuid := (d->>'clinica')::uuid; f jsonb; nuevos int := 0; ya int := 0; malos jsonb := '[]'; td text; dc text; nom text; nac date; tel text; sr uuid; x jsonb; begin
+  perform app.exigir(c, '{admin_clinica}');
+  if jsonb_typeof(d->'filas') is distinct from 'array' or jsonb_array_length(d->'filas') > 200 then raise exception 'Datos no válidos'; end if;
+  for f in select * from jsonb_array_elements(d->'filas') loop begin
+    td := coalesce(nullif(btrim(f->>'tipo_doc'), ''), 'Sin documento'); dc := upper(regexp_replace(coalesce(f->>'doc', ''), '\s', '', 'g')); nom := regexp_replace(btrim(coalesce(f->>'nombre', '')), '\s+', ' ', 'g');
+    nac := (nullif(f->>'nacimiento', ''))::date; tel := left(coalesce(btrim(f->>'telefono'), ''), 30); x := app.corto(coalesce(f->'datos', '{}')); sr := null;
+    if length(nom) < 3 then raise exception 'Falta el nombre'; end if;
+    if nac > app.hoy() then raise exception 'La fecha de nacimiento es futura'; end if;
+    if coalesce(f->>'sede', '') <> '' then select id into sr from app.sedes where clinica = c and app.plano(nombre) = app.plano(btrim(f->>'sede')); if sr is null then raise exception 'No existe la sede %', f->>'sede'; end if; end if;
+    if td = 'DNI' and dc !~ '^[0-9]{8}$' then raise exception 'El DNI debe tener 8 números'; end if;
+    if td <> 'Sin documento' and dc = '' then raise exception 'Falta el número de documento'; end if;
+    if (td <> 'Sin documento' and exists (select 1 from app.pacientes p where p.clinica = c and p.tipo_doc = td and p.doc = dc))
+       or (td = 'Sin documento' and exists (select 1 from app.pacientes p where p.clinica = c and app.plano(p.nombre) = app.plano(nom) and p.nacimiento is not distinct from nac and p.telefono = tel)) then ya := ya + 1; continue; end if;
+    if td = 'Sin documento' then dc := 'SD-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)); end if;
+    insert into app.pacientes (clinica, tipo_doc, doc, nombre, nacimiento, telefono, datos, sede_registro, historia) values (c, td, dc, nom, nac, tel, x, sr, coalesce(f->>'historia', ''));
+    nuevos := nuevos + 1;
+  exception when others then malos := malos || jsonb_build_object('fila', f->>'fila', 'nombre', left(coalesce(f->>'nombre', ''), 80), 'error', case when sqlstate = 'P0001' then sqlerrm else 'Algún dato no es válido' end); end; end loop;
+  perform app.anotar('pacientes_importados', c, null, jsonb_build_object('nuevos', nuevos, 'ya_estaban', ya, 'con_error', jsonb_array_length(malos)));
+  return jsonb_build_object('nuevos', nuevos, 'ya', ya, 'malos', malos); end $$;
 create or replace function api.antecedentes_guardar(d jsonb) returns void language plpgsql security definer set search_path = '' as $$
 declare i uuid := (d->>'paciente')::uuid; a jsonb; begin perform app.exigir(app.clinica_de(i), '{odontologo,asistente}');
   select jsonb_build_object('alergias', alergias, 'antecedentes', antecedentes) into a from app.pacientes where id = i;
