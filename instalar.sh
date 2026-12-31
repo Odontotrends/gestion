@@ -172,6 +172,8 @@ V=$(sha256sum $D/web/app.js | cut -c1-12); sed -i "s/app\.js?v=[a-z0-9]*/app.js?
 cat > /etc/nginx/sites-available/gestion <<S
 limit_req_zone \$binary_remote_addr zone=acceso:10m rate=240r/m;
 limit_req_zone \$binary_remote_addr zone=api:10m rate=20r/s;
+limit_req_zone \$binary_remote_addr zone=contacto:10m rate=6r/m;
+map \$http_origin \$web_ok { default ""; "https://odontotrends.com" \$http_origin; "https://www.odontotrends.com" \$http_origin; }
 server {
   listen 80;
   ${S6}listen [::]:80;
@@ -211,6 +213,17 @@ server {
     client_max_body_size 5m; limit_req zone=api burst=10 nodelay; limit_req_status 429;
     rewrite ^/rest/v1(/.*)\$ \$1 break; proxy_pass http://127.0.0.1:3000;
   }
+  # Formulario de la pagina web: solo agrega contactos, siempre sin sesion.
+  location = /rest/v1/rpc/contacto_nuevo {
+    if (\$web_ok = "") { return 403; }
+    if (\$request_method != POST) { return 405; }
+    client_max_body_size 8k; limit_req zone=contacto burst=5 nodelay; limit_req_status 429;
+    proxy_set_header Host \$host; proxy_set_header X-Real-IP \$remote_addr; proxy_set_header X-Forwarded-For \$remote_addr; proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Content-Type application/json; proxy_set_header Accept application/json; proxy_set_header Authorization ""; proxy_set_header Prefer ""; proxy_set_header Origin ""; proxy_set_header Cookie "";
+    proxy_set_header Accept-Profile ""; proxy_set_header Content-Profile "";
+    add_header Access-Control-Allow-Origin \$web_ok always; add_header Vary Origin always; add_header Cache-Control no-store always; add_header X-Content-Type-Options nosniff always; add_header Strict-Transport-Security "max-age=31536000" always;
+    rewrite ^/rest/v1(/.*)\$ \$1 break; proxy_pass http://127.0.0.1:3000;
+  }
   location ~ ^/rest/v1/rpc/[a-z_]+\$ {
     limit_req zone=api burst=40 nodelay; limit_req_status 429;
     rewrite ^/rest/v1(/.*)\$ \$1 break; proxy_pass http://127.0.0.1:3000;
@@ -244,7 +257,7 @@ read -rp "Escribe borrar y Enter para continuar: " R
 [ "${R,,}" = borrar ] || { echo "No se borro nada."; exit 0; }
 systemctl start gestion-respaldo.service
 cp "$(ls -t /var/backups/gestion/*.dump | head -1)" /var/backups/gestion/antes-de-borrar-$(date +%F-%H%M).copia
-sql -c "truncate app.pacientes, app.citas, app.espera, app.odontogramas, app.atenciones, app.notas, app.tratamientos, app.pagos, app.consentimientos, app.ortodoncias, app.controles, app.imagenes; insert into app.auditoria (accion, detalle) values ('pruebas_borradas', jsonb_build_object('pacientes', $n))"
+sql -c "truncate app.pacientes, app.citas, app.espera, app.odontogramas, app.atenciones, app.notas, app.tratamientos, app.pagos, app.consentimientos, app.ortodoncias, app.controles, app.imagenes, app.contactos, app.contactos_bajas, app.autorizaciones; insert into app.auditoria (accion, detalle) values ('pruebas_borradas', jsonb_build_object('pacientes', $n))"
 echo "LISTO. La base quedo sin pacientes."
 S
 chmod 755 /usr/local/bin/borrar-pruebas

@@ -24,10 +24,12 @@ create table if not exists app.perfiles (
   fallos int not null default 0, bloqueado_hasta timestamptz, creado timestamptz not null default now());
 create table if not exists app.miembros (
   usuario uuid not null references app.perfiles, clinica uuid not null references app.clinicas, sede uuid,
-  rol text not null check (rol in ('admin_clinica','admin_sede','recepcion','asistente','odontologo','caja')),
+  rol text not null check (rol in ('admin_clinica','admin_sede','recepcion','asistente','odontologo','caja','marketing')),
   foreign key (sede, clinica) references app.sedes (id, clinica),
   check (rol <> 'admin_clinica' or sede is null), check (rol <> 'admin_sede' or sede is not null),
   unique nulls not distinct (usuario, clinica, sede, rol));
+do $$ begin if not exists (select 1 from pg_constraint where conname = 'miembros_rol_check' and pg_get_constraintdef(oid) like '%marketing%') then
+  alter table app.miembros drop constraint if exists miembros_rol_check; alter table app.miembros add constraint miembros_rol_check check (rol in ('admin_clinica','admin_sede','recepcion','asistente','odontologo','caja','marketing')); end if; end $$;
 create index if not exists miembros_clinica on app.miembros (clinica);
 create table if not exists app.auditoria (
   id bigint generated always as identity primary key, fecha timestamptz not null default now(),
