@@ -136,7 +136,7 @@ const Firmas=({x})=>html`<div class="firmas"><div>Firma del paciente o responsab
 function csv(nombre,K,l){const q=v=>{v=v===true?'Sí':v===false?'No':v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},u=URL.createObjectURL(new Blob(['\ufeff'+[K.map(k=>q(k[1])).join(';')].concat(l.map(z=>K.map(k=>q(z[k[0]])).join(';'))).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=nombre+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 
 // ---------- Marketing ----------
-const PAGW={index:'Portada',ortodoncia:'Ortodoncia',implantes:'Implantes',estetica:'Estética dental',endodoncia:'Endodoncia',periodoncia:'Periodoncia','cirugia-oral':'Cirugía oral',odontopediatria:'Odontopediatría',profilaxis:'Profilaxis'};
+const PAGW={index:'Portada',ortodoncia:'Ortodoncia',implantes:'Implantes',estetica:'Estética dental',endodoncia:'Endodoncia',periodoncia:'Periodoncia','cirugia-oral':'Cirugía oral',odontopediatria:'Odontopediatría',profilaxis:'Profilaxis',casos:'Nuestros casos',quillo:'Consejos de Quillo'};
 function Marketing(){const{c}=useContext(Ctx),[de,sD]=useState(suma(hoy(),-89)),[ha,sH]=useState(hoy()),[s,sS]=useState(''),[ar,sA]=useState(''),[r,sR]=useState(null),[o,e,va,sE]=useAccion(),n=useRef(0),q={clinica:c.id,desde:de,hasta:ha,sede:s,area:ar};
 const carga=async()=>{const k=++n.current,x=await F('marketing',q);if(k===n.current){sR(x);sE('')}};useEffect(()=>{carga().catch(x=>sE(dice(x)))},[de,ha,s,ar,c.id]);
 const sem=r&&(r.semanas||[]),mx=sem?Math.max(1,...sem.map(z=>z.n)):1,pc=(a,b)=>b?Math.round(a/b*100)+' %':'';
@@ -202,7 +202,7 @@ function Agenda(){const{c,sede,cfg}=useContext(Ctx),[dia,sD]=useState(hoy()),[ag
 const carga=async(d=dia)=>{const n=++vez.current,r=await F('agenda',{clinica:c.id,sede:sede.id,dia:d});if(n===vez.current)sA(r)};
 useEffect(()=>{sA(null);sS(null);sM({t:'esp'});va(()=>carga())},[dia,sede.id,c.id]);
 useEffect(()=>{const i=setInterval(()=>{if(!document.hidden)carga().catch(()=>{})},60000);return()=>clearInterval(i)},[dia,sede.id]);
-const ps=cfg.profesionales.filter(p=>(p.activo&&p.sedes.includes(sede.id))||(ag&&ag.citas.some(a=>a.prof===p.id))),w=semana(dia),fs=ag?ag.citas:[],ini=Math.min(540,...fs.map(a=>Math.floor(aMin(a.hora)/60)*60)),fin=Math.max(w===6?840:1140,...fs.map(a=>Math.ceil((aMin(a.hora)+a.minutos)/30)*30)),nf=(fin-ini)/30,A=46;
+const ps=cfg.profesionales.filter(p=>(p.activo&&p.sedes.includes(sede.id))||(ag&&ag.citas.some(a=>a.prof===p.id))),w=semana(dia),fs=ag?ag.citas:[],ini=Math.min(540,...fs.map(a=>Math.floor(aMin(a.hora)/60)*60)),fin=Math.max(w===6?1080:1200,...fs.map(a=>Math.ceil((aMin(a.hora)+a.minutos)/30)*30)),nf=(fin-ini)/30,A=46;
 const a=fs.find(x=>x.id===sel),pr=id=>cfg.profesionales.find(p=>p.id===id);
 const hecho=async(d,id)=>{if(d&&d!==dia){sD(d)}else await carga();if(id)sS(id);sM({t:'cita'})};
 const hueco=(p,m,ex)=>Math.min(fin,...fs.filter(x=>x.prof===p&&x.id!==ex&&aMin(x.hora)>=m).map(x=>aMin(x.hora)))-m;
